@@ -179,16 +179,39 @@ async function getAllParticipants() {
     });
 }
 
-// Get Completed Participants
+// Get Completed Participants (robust to boolean/string storage)
 async function getCompletedParticipants() {
     const transaction = db.transaction(['participants'], 'readonly');
     const store = transaction.objectStore('participants');
-    const index = store.index('completed');
-    
+
     return new Promise((resolve, reject) => {
+        // First try indexed lookup for boolean true
+        const index = store.index('completed');
         const request = index.getAll(IDBKeyRange.only(true));
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
+
+        request.onsuccess = () => {
+            if (request.result && request.result.length > 0) {
+                resolve(request.result);
+            } else {
+                // Fallback: scan all participants and filter truthy values for completed
+                const allRequest = store.getAll();
+                allRequest.onsuccess = () => {
+                    const filtered = (allRequest.result || []).filter(p => p && (p.completed === true || p.completed === 'true' || p.completed === 1));
+                    resolve(filtered);
+                };
+                allRequest.onerror = () => reject(allRequest.error);
+            }
+        };
+
+        request.onerror = () => {
+            // On error, fallback to scanning
+            const allRequest = store.getAll();
+            allRequest.onsuccess = () => {
+                const filtered = (allRequest.result || []).filter(p => p && (p.completed === true || p.completed === 'true' || p.completed === 1));
+                resolve(filtered);
+            };
+            allRequest.onerror = () => reject(allRequest.error);
+        };
     });
 }
 
@@ -223,33 +246,59 @@ async function getParticipantAncestry(participantId) {
 // Get Summary Statistics
 async function getSummaryStats() {
     const participants = await getCompletedParticipants();
-    const total = participants.length;
-    
+    const totalCompleted = participants.length;
+
+    const allParticipants = await getAllParticipants();
+    const totalAll = allParticipants.length;
+
     // Calculate average trust score
     let trustSum = 0;
     let trustCount = 0;
     for (const p of participants) {
-        if (p.comfort_score) {
-            trustSum += p.comfort_score;
+        const score = Number(p.comfort_score);
+        if (!Number.isNaN(score)) {
+            trustSum += score;
             trustCount++;
         }
     }
     const avgTrust = trustCount > 0 ? (trustSum / trustCount).toFixed(1) : 0;
-    
-    // Calculate safeguards support
+
+    // Calculate safeguards support (based on decision wording in the survey)
     let safeguardsCount = 0;
     for (const p of participants) {
-        if (p.trust_safeguards === 'Yes, but only with human oversight') {
+        if (p.scenario_decision === 'Yes, but only with safeguards') {
             safeguardsCount++;
         }
     }
-    const safeguardPct = total > 0 ? Math.round((safeguardsCount / total) * 100) : 0;
-    
+    const safeguardPct = totalCompleted > 0 ? Math.round((safeguardsCount / totalCompleted) * 100) : 0;
+
+    // Average duration (in seconds)
+    const durations = participants
+        .map(p => Number(p.duration))
+        .filter(n => !Number.isNaN(n) && n > 0);
+    const avgDuration = durations.length > 0
+        ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length / 1000)
+        : 0;
+
+    // Count today's responses
+    const today = new Date().toISOString().split('T')[0];
+    const todayCount = participants.filter(p => p.created_at && p.created_at.startsWith(today)).length;
+
+    // Count unique universities (including "other")
+    const uniqueUniversities = new Set(participants.map(p => {
+        if (p.university === 'other') return p.university_other || '';
+        return p.university || '';
+    }).filter(Boolean));
+
     return {
-        total: total,
-        avgTrust: avgTrust,
+        totalCompleted,
+        totalAll,
+        completionRate: totalAll > 0 ? Math.round((totalCompleted / totalAll) * 100) : 0,
+        avgTrust,
         safeguardSupport: safeguardPct,
-        universities: [...new Set(participants.map(p => p.university))].length
+        universities: uniqueUniversities.size,
+        avgDurationSeconds: avgDuration,
+        todayCount
     };
 }
 
@@ -423,7 +472,7 @@ async function getRawDataTable(limit = 100) {
     }));
 }
 
-// Clear All Data (for testing)
+// Clear all data (for testing)
 async function clearAllData() {
     const stores = ['participants', 'responses', 'ancestry', 'concerns', 'safeguards'];
     
@@ -432,6 +481,46 @@ async function clearAllData() {
         const store = transaction.objectStore(storeName);
         store.clear();
     }
+}
+
+// Delete a single participant record
+async function deleteParticipant(id) {
+    const transaction = db.transaction(['participants'], 'readwrite');
+    const store = transaction.objectStore('participants');
+
+    return new Promise((resolve, reject) => {
+        const request = store.delete(id);
+        request.onsuccess = () => resolve(true);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+// Delete all linked records for a participant
+async function deleteParticipantData(participantId) {
+    const stores = ['responses', 'ancestry', 'concerns', 'safeguards'];
+
+    for (const storeName of stores) {
+        const transaction = db.transaction([storeName], 'readwrite');
+        const store = transaction.objectStore(storeName);
+        const index = store.index('participant_id');
+        const range = IDBKeyRange.only(participantId);
+
+        await new Promise((resolve, reject) => {
+            const request = index.openCursor(range);
+            request.onsuccess = (event) => {
+                const cursor = event.target.result;
+                if (cursor) {
+                    cursor.delete();
+                    cursor.continue();
+                } else {
+                    resolve(true);
+                }
+            };
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    await deleteParticipant(participantId);
 }
 
 // Initialize on load
@@ -467,5 +556,7 @@ window.DataSystem = {
     exportToJSON,
     downloadCSV,
     getRawDataTable,
-    clearAllData
+    clearAllData,
+    deleteParticipant,
+    deleteParticipantData
 };
