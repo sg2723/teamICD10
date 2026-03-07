@@ -577,9 +577,19 @@ async function initializeData() {
     return dbInitialized;
 }
 
+// Get Stored Responses - for results pages
+async function getStoredResponses() {
+    console.log('[DataSystem] Getting stored responses from IndexedDB');
+    await initializeData();
+    const participants = await getAllParticipants();
+    console.log('[DataSystem] Found', participants.length, 'participants');
+    return participants;
+}
+
 // Export functions to global scope
 window.DataSystem = {
     initialize: initializeData,
+    getStoredResponses,
     saveParticipant,
     updateParticipant,
     saveResponse,
