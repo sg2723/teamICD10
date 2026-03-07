@@ -657,18 +657,35 @@
                 const illnessCount = participants.filter(p => (p.illness_experience || '').toString().toLowerCase().includes('yes')).length;
                 const illnessPct = totalFiltered ? Math.round((illnessCount / totalFiltered) * 100) : 0;
 
-                document.getElementById('totalResponses').textContent = totalFiltered || '--';
-                document.getElementById('completeRate').textContent = totalFiltered ? `${completionRate}%` : '--';
-                document.getElementById('avgTime').textContent = totalFiltered ? `${avgDuration}s` : '--';
-                document.getElementById('todayCount').textContent = totalFiltered ? todayCount : '--';
+                const totalEl = document.getElementById('totalResponses');
+                if (totalEl) totalEl.textContent = totalFiltered || '--';
 
-                document.getElementById('completedResponses').textContent = completedCount || '--';
-                document.getElementById('universitiesCount').textContent = universities.size || '--';
-                document.getElementById('avgFamiliarity').textContent = avgFamiliarity;
-                document.getElementById('illnessPct').textContent = totalFiltered ? `${illnessPct}%` : '--';
+                const completeEl = document.getElementById('completeRate');
+                if (completeEl) completeEl.textContent = totalFiltered ? `${completionRate}%` : '--';
 
-                document.getElementById('topUniversity').textContent = topUniversity;
-                document.getElementById('commonField').textContent = commonField;
+                const avgTimeEl = document.getElementById('avgTime');
+                if (avgTimeEl) avgTimeEl.textContent = totalFiltered ? `${avgDuration}s` : '--';
+
+                const todayEl = document.getElementById('todayCount');
+                if (todayEl) todayEl.textContent = totalFiltered ? todayCount : '--';
+
+                const completedEl = document.getElementById('completedResponses');
+                if (completedEl) completedEl.textContent = completedCount || '--';
+
+                const uniEl = document.getElementById('universitiesCount');
+                if (uniEl) uniEl.textContent = universities.size || '--';
+
+                const famEl = document.getElementById('avgFamiliarity');
+                if (famEl) famEl.textContent = avgFamiliarity;
+
+                const illnessEl = document.getElementById('illnessPct');
+                if (illnessEl) illnessEl.textContent = totalFiltered ? `${illnessPct}%` : '--';
+
+                const topUniEl = document.getElementById('topUniversity');
+                if (topUniEl) topUniEl.textContent = topUniversity;
+
+                const commonFieldEl = document.getElementById('commonField');
+                if (commonFieldEl) commonFieldEl.textContent = commonField;
 
                 const insightEl = document.getElementById('insightText');
                 if (insightEl) {
@@ -813,6 +830,11 @@
                     : await DataSystem.getAllParticipants();
 
                 const tbody = document.getElementById('responseTable');
+
+                if (!tbody) {
+                    console.warn('No response table element found.');
+                    return;
+                }
 
                 if (!data || data.length === 0) {
                     tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted">No data yet</td></tr>';
