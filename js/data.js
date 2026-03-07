@@ -185,33 +185,13 @@ async function getCompletedParticipants() {
     const store = transaction.objectStore('participants');
 
     return new Promise((resolve, reject) => {
-        // First try indexed lookup for boolean true
-        const index = store.index('completed');
-        const request = index.getAll(IDBKeyRange.only(true));
-
+        const request = store.getAll();
         request.onsuccess = () => {
-            if (request.result && request.result.length > 0) {
-                resolve(request.result);
-            } else {
-                // Fallback: scan all participants and filter truthy values for completed
-                const allRequest = store.getAll();
-                allRequest.onsuccess = () => {
-                    const filtered = (allRequest.result || []).filter(p => p && (p.completed === true || p.completed === 'true' || p.completed === 1));
-                    resolve(filtered);
-                };
-                allRequest.onerror = () => reject(allRequest.error);
-            }
+            const all = request.result || [];
+            const filtered = all.filter(p => p && (p.completed === true || p.completed === 'true' || p.completed === 1 || p.completed === '1'));
+            resolve(filtered);
         };
-
-        request.onerror = () => {
-            // On error, fallback to scanning
-            const allRequest = store.getAll();
-            allRequest.onsuccess = () => {
-                const filtered = (allRequest.result || []).filter(p => p && (p.completed === true || p.completed === 'true' || p.completed === 1));
-                resolve(filtered);
-            };
-            allRequest.onerror = () => reject(allRequest.error);
-        };
+        request.onerror = () => reject(request.error);
     });
 }
 
