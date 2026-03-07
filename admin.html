@@ -78,6 +78,9 @@
                     </button>
                 </div>
             </div>
+            <div id="dataStatus" class="alert alert-info" style="display:none;">
+                <strong>Data status:</strong> Initializing...
+            </div>
 
             <!-- Stats Row -->
             <div class="row g-4 mb-4">
@@ -366,55 +369,57 @@
         async function loadDashboardData() {
             try {
                 await DataSystem.initialize();
-                
-                // Get statistics
+                console.log('[Admin] DataSystem initialized');
+            const statusEl = document.getElementById('dataStatus');
+            if (statusEl) {
+                statusEl.style.display = 'block';
+                statusEl.className = 'alert alert-success';
+                statusEl.innerHTML = '<strong>Data status:</strong> Data system initialized.';
+            }
                 const stats = await DataSystem.getSummaryStats();
-            const allParticipants = await DataSystem.getAllParticipants();
-            const allCount = Array.isArray(allParticipants) ? allParticipants.length : 0;
-            
-            // Check if there's data
-            if (!stats.totalCompleted || stats.totalCompleted === 0) {
-                // No data - show placeholders
-                document.getElementById('totalResponses').textContent = '--';
-                document.getElementById('completeRate').textContent = '--';
-                document.getElementById('avgTime').textContent = '--';
-                document.getElementById('todayCount').textContent = '--';
-                
-                // Replace chart percentages with --%
-                document.querySelectorAll('.bar-fill').forEach(bar => {
-                    const text = bar.textContent;
-                    if (text.match(/\d+%/)) {
-                        bar.textContent = '--%';
-                        bar.style.width = '0%';
-                    }
-                });
-                
-                // Show no data message in table
-                const tbody = document.getElementById('responseTable');
-                if (tbody) {
-                    tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted">No survey responses yet</td></tr>';
-                }
+                const allParticipants = await DataSystem.getAllParticipants();
+                const allCount = Array.isArray(allParticipants) ? allParticipants.length : 0;
+                console.log('[Admin] participants total:', allCount, 'completed:', stats.totalCompleted);
+
+                // If completed count is missing, use fallback and ensure table shows something.
+                const completedCount = stats.totalCompleted || 0;
+                const hasCompleted = completedCount > 0;
+
+                document.getElementById('totalResponses').textContent = completedCount || '--';
+                document.getElementById('completeRate').textContent = hasCompleted ? `${stats.completionRate}%` : '--';
+                document.getElementById('avgTime').textContent = hasCompleted ? `${stats.avgDurationSeconds}s` : '--';
+                document.getElementById('todayCount').textContent = hasCompleted ? stats.todayCount || 0 : '--';
+
                 const tableInfo = document.getElementById('tableInfo');
-                if (tableInfo) tableInfo.textContent = `No completed responses yet (stored: ${allCount}).`;
-                return;
-            }
-            
-            document.getElementById('totalResponses').textContent = stats.totalCompleted || 0;
-            document.getElementById('completeRate').textContent = stats.completionRate + '%';
-            document.getElementById('avgTime').textContent = stats.avgDurationSeconds ? `${stats.avgDurationSeconds}s` : '--';
-            document.getElementById('todayCount').textContent = stats.todayCount || 0;
+                if (tableInfo) {
+                    if (hasCompleted) {
+                        tableInfo.textContent = `Showing ${completedCount} completed responses (stored: ${allCount} total).`;
+                    } else {
+                        tableInfo.textContent = `No completed responses yet (stored: ${allCount} total). Showing all stored responses below.`;
+                    }
+                }
 
-            const tableInfo = document.getElementById('tableInfo');
-            if (tableInfo) tableInfo.textContent = `Showing ${stats.totalCompleted} completed responses (stored: ${allCount} total).`;
+                // If we have no completed responses, still show the table (with all stored rows).
+                await updateAdminCharts();
+                await loadRawDataTable();
 
-            // Refresh periodically so new submissions appear without reload
-            if (!window.__adminRefreshInterval) {
-                window.__adminRefreshInterval = setInterval(async () => {
-                    await loadDashboardData();
-                }, 5000);
-            }
-        } catch (error) {
+                // Refresh periodically so new submissions appear without reload
+                if (!window.__adminRefreshInterval) {
+                    window.__adminRefreshInterval = setInterval(async () => {
+                        await loadDashboardData();
+                    }, 5000);
+                }
+
+            } catch (error) {
                 console.error('Error loading data:', error);
+
+                const statusEl = document.getElementById('dataStatus');
+                if (statusEl) {
+                    statusEl.style.display = 'block';
+                    statusEl.className = 'alert alert-danger';
+                    statusEl.innerHTML = `<strong>Data status:</strong> Error loading data (<code>${error?.message || error}</code>).`;
+                }
+
                 // Show placeholders on error
                 document.getElementById('totalResponses').textContent = '--';
                 document.getElementById('completeRate').textContent = '--';
