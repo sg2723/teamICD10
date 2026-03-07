@@ -242,6 +242,32 @@ async function getParticipantAncestry(participantId) {
     });
 }
 
+// Get Concerns for Participant
+async function getParticipantConcerns(participantId) {
+    const transaction = db.transaction(['concerns'], 'readonly');
+    const store = transaction.objectStore('concerns');
+    const index = store.index('participant_id');
+    
+    return new Promise((resolve, reject) => {
+        const request = index.getAll(IDBKeyRange.only(participantId));
+        request.onsuccess = () => resolve(request.result.map(r => r.concern));
+        request.onerror = () => reject(request.error);
+    });
+}
+
+// Get Safeguards for Participant
+async function getParticipantSafeguards(participantId) {
+    const transaction = db.transaction(['safeguards'], 'readonly');
+    const store = transaction.objectStore('safeguards');
+    const index = store.index('participant_id');
+    
+    return new Promise((resolve, reject) => {
+        const request = index.getAll(IDBKeyRange.only(participantId));
+        request.onsuccess = () => resolve(request.result.map(r => r.safeguard));
+        request.onerror = () => reject(request.error);
+    });
+}
+
 // ANALYSIS FUNCTIONS
 
 // Get Summary Statistics
@@ -570,6 +596,9 @@ window.DataSystem = {
     getAncestryDistribution,
     getConcernsDistribution,
     getSafeguardsDistribution,
+    getParticipantAncestry,
+    getParticipantConcerns,
+    getParticipantSafeguards,
     exportToCSV,
     exportToJSON,
     downloadCSV,
