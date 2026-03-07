@@ -200,6 +200,11 @@
                         Raw Data
                     </button>
                 </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#deletion">
+                        Delete Responses
+                    </button>
+                </li>
             </ul>
 
             <!-- Tab Content -->
@@ -329,6 +334,23 @@
                         </table>
                     </div>
                     <p id="tableInfo" class="text-muted small mt-2">Loading data...</p>
+                </div>
+
+                <!-- Delete Responses -->
+                <div class="tab-pane fade" id="deletion">
+                    <div class="card-custom p-4">
+                        <h4 class="fw-bold">Delete Survey Responses</h4>
+                        <p class="text-muted">Use these controls to remove responses. Deletions are permanent and cannot be undone.</p>
+                        <div class="mb-3">
+                            <button class="btn btn-danger" onclick="deleteFilteredResponses()">
+                                <i class="fas fa-filter me-2"></i> Delete Filtered Responses
+                            </button>
+                            <button class="btn btn-outline-danger ms-2" onclick="deleteAllResponses()">
+                                <i class="fas fa-trash-alt me-2"></i> Delete All Responses
+                            </button>
+                        </div>
+                        <div id="deleteStatus" class="alert alert-info" style="display:none;"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -645,6 +667,62 @@
         async function logout() {
             sessionStorage.removeItem('adminAuth');
             window.location.reload();
+        }
+        
+        async function deleteFilteredResponses() {
+            const filters = getActiveFilters();
+            if (!confirm('Delete all responses matching the current filter selection? This cannot be undone.')) return;
+
+            try {
+                const allParticipants = await DataSystem.getAllParticipants();
+                const toDelete = applyFilters(allParticipants, filters);
+
+                const statusEl = document.getElementById('deleteStatus');
+                if (statusEl) {
+                    statusEl.style.display = 'block';
+                    statusEl.className = 'alert alert-info';
+                    statusEl.textContent = `Deleting ${toDelete.length} responses...`;
+                }
+
+                for (const p of toDelete) {
+                    await DataSystem.deleteParticipantData(Number(p.id));
+                }
+
+                if (statusEl) {
+                    statusEl.className = 'alert alert-success';
+                    statusEl.textContent = `Deleted ${toDelete.length} responses. Refreshing...`;
+                }
+
+                await loadDashboardData();
+            } catch (error) {
+                console.error('Error deleting filtered responses:', error);
+                alert('Could not delete responses. Please try again.');
+            }
+        }
+
+        async function deleteAllResponses() {
+            if (!confirm('Delete ALL responses? This action cannot be undone.')) return;
+            try {
+                const statusEl = document.getElementById('deleteStatus');
+                if (statusEl) {
+                    statusEl.style.display = 'block';
+                    statusEl.className = 'alert alert-info';
+                    statusEl.textContent = 'Deleting all responses...';
+                }
+
+                await DataSystem.initialize();
+                await DataSystem.clearAllData();
+
+                if (statusEl) {
+                    statusEl.className = 'alert alert-success';
+                    statusEl.textContent = 'All responses deleted. Refreshing...';
+                }
+
+                await loadDashboardData();
+            } catch (error) {
+                console.error('Error deleting all responses:', error);
+                alert('Could not delete all responses. Please try again.');
+            }
         }
         
         async function exportCSV() {
