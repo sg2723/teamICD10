@@ -12,12 +12,17 @@ let db = null;
 
 // Initialize Database
 async function initDatabase() {
+    console.log('[DataSystem] Opening IndexedDB:', DB_NAME, 'version:', DB_VERSION);
     return new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
         
-        request.onerror = () => reject(request.error);
+        request.onerror = () => {
+            console.error('[DataSystem] IndexedDB open error:', request.error);
+            reject(request.error);
+        };
         
         request.onupgradeneeded = (event) => {
+            console.log('[DataSystem] IndexedDB upgrade needed');
             const db = event.target.result;
             
             // Participants Store
@@ -169,12 +174,16 @@ async function saveSafeguards(participantId, safeguardsArray) {
 
 // Get All Participants
 async function getAllParticipants() {
+    console.log('[DataSystem] Getting all participants from IndexedDB');
     const transaction = db.transaction(['participants'], 'readonly');
     const store = transaction.objectStore('participants');
     
     return new Promise((resolve, reject) => {
         const request = store.getAll();
-        request.onsuccess = () => resolve(request.result);
+        request.onsuccess = () => {
+            console.log('[DataSystem] Found', request.result?.length || 0, 'participants');
+            resolve(request.result);
+        };
         request.onerror = () => reject(request.error);
     });
 }
