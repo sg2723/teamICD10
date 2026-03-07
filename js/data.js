@@ -179,6 +179,18 @@ async function getAllParticipants() {
     });
 }
 
+// Convenience helper for determining if a participant record is marked completed
+function isRecordCompleted(record) {
+    if (!record || record.completed == null) return false;
+    const v = record.completed;
+    if (v === true || v === 1) return true;
+    if (typeof v === 'string') {
+        const normalized = v.trim().toLowerCase();
+        return ['true', '1', 'complete', 'completed', 'yes', 'y'].includes(normalized);
+    }
+    return false;
+}
+
 // Get Completed Participants (robust to boolean/string storage)
 async function getCompletedParticipants() {
     const transaction = db.transaction(['participants'], 'readonly');
@@ -188,7 +200,7 @@ async function getCompletedParticipants() {
         const request = store.getAll();
         request.onsuccess = () => {
             const all = request.result || [];
-            const filtered = all.filter(p => p && (p.completed === true || p.completed === 'true' || p.completed === 1 || p.completed === '1'));
+            const filtered = all.filter(p => isRecordCompleted(p));
             resolve(filtered);
         };
         request.onerror = () => reject(request.error);
@@ -454,7 +466,7 @@ async function getRawDataTable(limit = 100) {
         trust: p.trust_ai || '',
         safeguards: p.trust_safeguards || '',
         scenario: p.scenario_decision || '',
-        completed: p.completed ? 'Complete' : 'Incomplete'
+        completed: isRecordCompleted(p) ? 'Complete' : 'Incomplete'
     }));
 }
 
@@ -542,6 +554,7 @@ window.DataSystem = {
     exportToJSON,
     downloadCSV,
     getRawDataTable,
+    isRecordCompleted,
     clearAllData,
     deleteParticipant,
     deleteParticipantData
