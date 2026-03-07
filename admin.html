@@ -401,7 +401,18 @@
             document.getElementById('completeRate').textContent = stats.completionRate + '%';
             document.getElementById('avgTime').textContent = stats.avgDurationSeconds ? `${stats.avgDurationSeconds}s` : '--';
             document.getElementById('todayCount').textContent = stats.todayCount || 0;
-            } catch (error) {
+
+            // Update charts and table
+            await updateAdminCharts();
+            await loadRawDataTable();
+
+            // Refresh periodically so new submissions appear without reload
+            if (!window.__adminRefreshInterval) {
+                window.__adminRefreshInterval = setInterval(async () => {
+                    await loadDashboardData();
+                }, 5000);
+            }
+        } catch (error) {
                 console.error('Error loading data:', error);
                 // Show placeholders on error
                 document.getElementById('totalResponses').textContent = '--';
@@ -420,6 +431,40 @@
             }
         }
         
+        function buildChartMapping(distribution, labelMap = {}) {
+            const mapping = {};
+            for (const [key, stats] of Object.entries(distribution || {})) {
+                const label = labelMap[key] || key;
+                mapping[label] = stats.percentage || 0;
+            }
+            return mapping;
+        }
+
+        function updateBarChart(container, mapping) {
+            if (!container) return;
+            const items = container.querySelectorAll('.bar-item');
+            items.forEach(item => {
+                const labelEl = item.querySelector('.bar-label');
+                const fillEl = item.querySelector('.bar-fill');
+                if (!labelEl || !fillEl) return;
+                const label = labelEl.textContent.trim();
+                const value = mapping[label] ?? 0;
+                fillEl.style.width = value + '%';
+                fillEl.textContent = value + '%';
+            });
+        }
+
+        async function updateAdminCharts() {
+            // Scenario decision
+            const scenarioDist = await DataSystem.getQuestionDistribution('scenario_decision');
+            const scenarioMap = buildChartMapping(scenarioDist, {
+                'Yes, but only with safeguards': 'Yes w/ Safeguards'
+            });
+            updateBarChart(document.querySelector('#overview .bar-chart'), scenarioMap);
+
+            // (Optional) add more chart updates here if desired
+        }
+
         async function loadRawDataTable() {
             try {
                 const data = await DataSystem.getRawDataTable(100);
