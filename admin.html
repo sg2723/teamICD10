@@ -317,19 +317,15 @@
                                     <th>Trust Score</th>
                                     <th>Safeguards</th>
                                     <th>Status</th>
+                                    <th>Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="responseTable">
-                                <!-- Sample data rows -->
-                                <tr><td>1</td><td>2026-03-07</td><td>U of T</td><td>CS</td><td>No</td><td>2</td><td>4</td><td>Yes</td><td><span class="badge bg-success">Complete</span></td></tr>
-                                <tr><td>2</td><td>2026-03-07</td><td>McMaster</td><td>Health</td><td>Yes</td><td>1</td><td>3</td><td>Yes</td><td><span class="badge bg-success">Complete</span></td></tr>
-                                <tr><td>3</td><td>2026-03-06</td><td>York</td><td>Business</td><td>No</td><td>3</td><td>2</td><td>Yes</td><td><span class="badge bg-success">Complete</span></td></tr>
-                                <tr><td>4</td><td>2026-03-06</td><td>Waterloo</td><td>Engineering</td><td>Yes</td><td>1</td><td>4</td><td>Yes</td><td><span class="badge bg-success">Complete</span></td></tr>
-                                <tr><td>5</td><td>2026-03-06</td><td>Other</td><td>Social Sci</td><td>No</td><td>2</td><td>3</td><td>No</td><td><span class="badge bg-warning">Incomplete</span></td></tr>
+                                <tr><td colspan="10" class="text-center text-muted">Loading survey responses...</td></tr>
                             </tbody>
                         </table>
                     </div>
-                    <p class="text-muted small mt-2">Showing 5 of 127 responses. Use Export buttons to download full dataset.</p>
+                    <p id="tableInfo" class="text-muted small mt-2">Loading data...</p>
                 </div>
             </div>
         </div>
@@ -375,46 +371,36 @@
                 const stats = await DataSystem.getSummaryStats();
                 
                 // Check if there's data
-                if (!stats.total || stats.total === 0) {
-                    // No data - show placeholders
-                    document.getElementById('totalResponses').textContent = '--';
-                    document.getElementById('completeRate').textContent = '--';
-                    document.getElementById('avgTime').textContent = '--';
-                    document.getElementById('todayCount').textContent = '--';
-                    
-                    // Replace chart percentages with --%
-                    document.querySelectorAll('.bar-fill').forEach(bar => {
-                        const text = bar.textContent;
-                        if (text.match(/\d+%/)) {
-                            bar.textContent = '--%';
-                            bar.style.width = '0%';
-                        }
-                    });
-                    
-                    // Show no data message in table
-                    const tbody = document.getElementById('responseTable');
-                    if (tbody) {
-                        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted">No survey responses yet</td></tr>';
+            if (!stats.totalCompleted || stats.totalCompleted === 0) {
+                // No data - show placeholders
+                document.getElementById('totalResponses').textContent = '--';
+                document.getElementById('completeRate').textContent = '--';
+                document.getElementById('avgTime').textContent = '--';
+                document.getElementById('todayCount').textContent = '--';
+                
+                // Replace chart percentages with --%
+                document.querySelectorAll('.bar-fill').forEach(bar => {
+                    const text = bar.textContent;
+                    if (text.match(/\d+%/)) {
+                        bar.textContent = '--%';
+                        bar.style.width = '0%';
                     }
-                    return;
+                });
+                
+                // Show no data message in table
+                const tbody = document.getElementById('responseTable');
+                if (tbody) {
+                    tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted">No survey responses yet</td></tr>';
                 }
-                
-                document.getElementById('totalResponses').textContent = stats.total || 0;
-                
-                // Get completion rate (simplified)
-                document.getElementById('completeRate').textContent = '100%';
-                
-                // Get raw data
-                const participants = await DataSystem.getCompletedParticipants();
-                
-                // Update today's count (simplified - count today's entries)
-                const today = new Date().toISOString().split('T')[0];
-                const todayCount = participants.filter(p => p.created_at && p.created_at.startsWith(today)).length;
-                document.getElementById('todayCount').textContent = todayCount;
-                
-                // Load raw data table
-                await loadRawDataTable();
-                
+                const tableInfo = document.getElementById('tableInfo');
+                if (tableInfo) tableInfo.textContent = 'No responses yet.';
+                return;
+            }
+            
+            document.getElementById('totalResponses').textContent = stats.totalCompleted || 0;
+            document.getElementById('completeRate').textContent = stats.completionRate + '%';
+            document.getElementById('avgTime').textContent = stats.avgDurationSeconds ? `${stats.avgDurationSeconds}s` : '--';
+            document.getElementById('todayCount').textContent = stats.todayCount || 0;
             } catch (error) {
                 console.error('Error loading data:', error);
                 // Show placeholders on error
@@ -438,12 +424,14 @@
             try {
                 const data = await DataSystem.getRawDataTable(100);
                 const tbody = document.getElementById('responseTable');
-                
+
                 if (data.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted">No data yet</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted">No data yet</td></tr>';
+                    const tableInfo = document.getElementById('tableInfo');
+                    if (tableInfo) tableInfo.textContent = 'No responses yet.';
                     return;
                 }
-                
+
                 tbody.innerHTML = data.map(p => `
                     <tr>
                         <td>${p.id}</td>
@@ -455,14 +443,29 @@
                         <td>${p.comfort}</td>
                         <td>${p.safeguards}</td>
                         <td><span class="badge ${p.completed === 'Complete' ? 'bg-success' : 'bg-warning'}">${p.completed}</span></td>
+                        <td><button class="btn btn-sm btn-outline-danger" onclick="deleteParticipantRow(${p.id})"><i class="fas fa-trash"></i> Delete</button></td>
                     </tr>
                 `).join('');
-                
+
+                const tableInfo = document.getElementById('tableInfo');
+                if (tableInfo) tableInfo.textContent = `Showing ${data.length} responses (latest ${data.length})`;
             } catch (error) {
                 console.error('Error loading table:', error);
             }
         }
-        
+
+        async function deleteParticipantRow(id) {
+            if (!confirm('Delete this response and all associated answers? This cannot be undone.')) return;
+            try {
+                await DataSystem.initialize();
+                await DataSystem.deleteParticipantData(id);
+                await loadDashboardData();
+            } catch (error) {
+                console.error('Error deleting participant:', error);
+                alert('Could not delete the response. Please try again.');
+            }
+        }
+
         async function logout() {
             sessionStorage.removeItem('adminAuth');
             window.location.reload();

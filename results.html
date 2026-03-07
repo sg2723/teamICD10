@@ -685,12 +685,12 @@
         document.addEventListener('DOMContentLoaded', async () => {
             await applyStoredResults();
 
-            // Only animate if we have actual numbers (not '--')
+            // Only animate once on initial load if we have actual values
             const counters = document.querySelectorAll('.stat-number');
             counters.forEach(counter => {
                 const text = counter.textContent;
                 if (text === '--') return; // Skip placeholder values
-                
+
                 if (text.includes('%')) {
                     const num = parseInt(text);
                     if (!isNaN(num)) animateNumber(counter, 0, num, 1000, '%');
@@ -702,7 +702,12 @@
                     if (!isNaN(num)) animateNumber(counter, 0, num, 1000, '');
                 }
             });
-            
+
+            // Periodically refresh data so new survey submissions appear without a manual refresh.
+            setInterval(() => {
+                applyStoredResults();
+            }, 5000);
+
             // Hide chart bars if no data (they have hardcoded percentages)
             const hasData = document.getElementById('totalResponses')?.textContent !== '--';
             if (!hasData) {

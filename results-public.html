@@ -212,101 +212,129 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Animate numbers on load
-        document.addEventListener('DOMContentLoaded', async () => {
-            // Try to load real data
+        function updateBarChart(containerSelector, mapping) {
+            const container = document.querySelector(containerSelector);
+            if (!container) return;
+
+            const items = container.querySelectorAll('.bar-item');
+            items.forEach(item => {
+                const labelEl = item.querySelector('.bar-label');
+                const fillEl = item.querySelector('.bar-fill');
+                if (!labelEl || !fillEl) return;
+
+                const label = labelEl.textContent.trim();
+                const value = mapping[label] ?? 0;
+                fillEl.style.width = value + '%';
+                fillEl.textContent = value + '%';
+            });
+        }
+
+        function buildMapping(distribution, labelMap) {
+            const result = {};
+            for (const [label, stats] of Object.entries(distribution || {})) {
+                const normalized = labelMap[label] || label;
+                result[normalized] = stats.percentage || 0;
+            }
+            return result;
+        }
+
+        async function refreshPublicStats({ animate = true } = {}) {
             try {
                 await DataSystem.initialize();
                 const stats = await DataSystem.getSummaryStats();
-                
-                // Check if there's actual data
-                if (!stats.total || stats.total === 0) {
+
+                if (!stats.totalCompleted || stats.totalCompleted === 0) {
                     // No data - show placeholders
-                    const totalEl = document.getElementById('totalResponses');
-                    const trustEl = document.getElementById('avgTrust');
-                    const safeguardEl = document.getElementById('safeguardPct');
-                    
-                    if (totalEl) totalEl.textContent = '--';
-                    if (trustEl) trustEl.textContent = '--';
-                    if (safeguardEl) safeguardEl.textContent = '--';
-                    
-                    // Replace chart percentages with --%
+                    document.getElementById('totalResponses').textContent = '--';
+                    document.getElementById('avgTrust').textContent = '--';
+                    document.getElementById('safeguardPct').textContent = '--';
+
                     document.querySelectorAll('.bar-fill').forEach(bar => {
-                        const text = bar.textContent;
-                        if (text.match(/\d+%/)) {
-                            bar.textContent = '--%';
-                            bar.style.width = '0%';
-                        }
+                        bar.textContent = '--%';
+                        bar.style.width = '0%';
                     });
-                    
-                    // Update insight text
-                    const insightEl = document.querySelector('.chart-container .text-muted');
+
+                    const insightEl = document.getElementById('insight-text');
                     if (insightEl) {
                         insightEl.innerHTML = '<i class="fas fa-info-circle me-1"></i><strong>Note:</strong> No survey responses collected yet.';
                     }
                     return;
                 }
-                
-                // Update stats
-                const totalEl = document.getElementById('totalResponses');
-                const trustEl = document.getElementById('avgTrust');
-                const safeguardEl = document.getElementById('safeguardPct');
-                
-                if (totalEl) animateNumber(totalEl, 0, stats.total || 0, 1000, '');
-                if (trustEl) animateNumber(trustEl, 0, parseFloat(stats.avgTrust) || 0, 1000, '');
-                if (safeguardEl) {
-                    const safPct = stats.safeguardSupport || 0;
-                    animateNumber(safeguardEl, 0, safPct, 1000, '%');
-                    
-                    // Update insight text
-                    const insightEl = document.getElementById('insight-text');
-                    if (insightEl) {
-                        insightEl.innerHTML = '<i class="fas fa-lightbulb text-warning me-1"></i><strong>Key Finding:</strong> ' + safPct + '% support AI when safeguards are present';
-                    }
+
+                if (animate) {
+                    animateNumber(document.getElementById('totalResponses'), 0, stats.totalCompleted, 1000, '');
+                    animateNumber(document.getElementById('avgTrust'), 0, parseFloat(stats.avgTrust) || 0, 1000, '');
+                    animateNumber(document.getElementById('safeguardPct'), 0, stats.safeguardSupport || 0, 1000, '%');
+                } else {
+                    document.getElementById('totalResponses').textContent = stats.totalCompleted;
+                    document.getElementById('avgTrust').textContent = parseFloat(stats.avgTrust || 0).toFixed(1);
+                    document.getElementById('safeguardPct').textContent = (stats.safeguardSupport || 0) + '%';
                 }
-                
+
+                const scenarioDist = await DataSystem.getQuestionDistribution('scenario_decision');
+                const scenarioMap = buildMapping(scenarioDist, {
+                    'Yes, but only with safeguards': 'Yes with Safeguards'
+                });
+                updateBarChart('#overview .bar-chart', scenarioMap);
+
+                const concernsDist = await DataSystem.getConcernsDistribution();
+                const concernsMap = buildMapping(concernsDist, {
+                    'Bias against certain populations': 'Bias Against Groups',
+                    'Lack of transparency': 'Transparency',
+                    'Data privacy concerns': 'Data Privacy',
+                    'Overreliance on technology': 'Misdiagnosis Risk',
+                    'Misdiagnosis risk': 'Misdiagnosis Risk'
+                });
+                updateBarChart('#overview .bar-chart + .chart-container .bar-chart', concernsMap);
+
+                const safeguardsDist = await DataSystem.getSafeguardsDistribution();
+                const safeguardsMap = buildMapping(safeguardsDist, {
+                    'Mandatory doctor oversight': 'Doctor Oversight',
+                    'Independent bias testing': 'Bias Testing',
+                    'Transparency about how AI works': 'Transparency',
+                    'Government regulation': 'Government Reg.',
+                    'Patient consent requirements': 'Patient Consent'
+                });
+                updateBarChart('#overview .chart-container:nth-of-type(3) .bar-chart', safeguardsMap);
+
             } catch (error) {
-                console.log('No data available');
-                // Show placeholders on error
-                const totalEl = document.getElementById('totalResponses');
-                const trustEl = document.getElementById('avgTrust');
-                const safeguardEl = document.getElementById('safeguardPct');
-                
-                if (totalEl) totalEl.textContent = '--';
-                if (trustEl) trustEl.textContent = '--';
-                if (safeguardEl) safeguardEl.textContent = '--';
-                
-                // Replace chart percentages with --%
+                console.error('No data available', error);
+                document.getElementById('totalResponses').textContent = '--';
+                document.getElementById('avgTrust').textContent = '--';
+                document.getElementById('safeguardPct').textContent = '--';
+
                 document.querySelectorAll('.bar-fill').forEach(bar => {
-                    const text = bar.textContent;
-                    if (text.match(/\d+%/)) {
-                        bar.textContent = '--%';
-                        bar.style.width = '0%';
-                    }
+                    bar.textContent = '--%';
+                    bar.style.width = '0%';
                 });
             }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await refreshPublicStats({ animate: true });
+            setInterval(() => refreshPublicStats({ animate: false }), 5000);
         });
 
         function animateNumber(element, start, end, duration, suffix) {
             const range = end - start;
             const startTime = performance.now();
-            
+
             function update(currentTime) {
                 const elapsed = currentTime - startTime;
                 const progress = Math.min(elapsed / duration, 1);
                 const value = start + (range * progress);
-                
+
                 if (suffix === '%') {
                     element.textContent = Math.round(value) + suffix;
                 } else if (suffix === '') {
                     element.textContent = Number.isInteger(end) ? Math.round(value) : value.toFixed(1);
                 }
-                
+
                 if (progress < 1) {
                     requestAnimationFrame(update);
                 }
             }
-            
+
             requestAnimationFrame(update);
         }
     </script>
