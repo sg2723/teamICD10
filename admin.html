@@ -109,9 +109,45 @@
                     </div>
                 </div>
             </div>
+            <div class="row g-4 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="completedResponses">--</div>
+                        <div class="stat-label">Completed Surveys</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="universitiesCount">--</div>
+                        <div class="stat-label">Universities Represented</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="avgFamiliarity">--</div>
+                        <div class="stat-label">Average AI Familiarity</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="illnessPct">--</div>
+                        <div class="stat-label">% With Illness Experience</div>
+                    </div>
+                </div>
+            </div>
+            <div id="insightText" class="alert alert-info" style="display:none;"></div>
 
             <!-- Filters -->
             <div class="filter-section mb-4">
+                <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+                    <div>
+                        <h5 class="mb-1 fw-bold">Sample Filters</h5>
+                        <p class="text-muted mb-0">Control the sample you are analyzing. Charts update automatically.</p>
+                    </div>
+                    <button class="btn btn-outline-secondary" id="resetFiltersBtn" type="button">
+                        <i class="fas fa-undo me-2"></i> Reset All Filters
+                    </button>
+                </div>
                 <div class="row g-3">
                     <div class="col-md-2">
                         <label class="filter-label">University</label>
@@ -125,18 +161,39 @@
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <label class="filter-label">Field</label>
+                        <label class="filter-label">Field of Study</label>
                         <select class="filter-select" id="filterField">
-                            <option value="">All Fields</option>
+                            <option value="">All</option>
                             <option value="health">Health/Medicine</option>
-                            <option value="cs">CS/Engineering</option>
+                            <option value="cs">Engineering / CS</option>
                             <option value="social">Social Sciences</option>
                             <option value="business">Business</option>
                             <option value="humanities">Humanities</option>
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <label class="filter-label">Illness Exp.</label>
+                        <label class="filter-label">Year of Study</label>
+                        <select class="filter-select" id="filterYear">
+                            <option value="">All</option>
+                            <option value="1st year">1st year</option>
+                            <option value="2nd year">2nd year</option>
+                            <option value="3rd year">3rd year</option>
+                            <option value="4th year">4th year</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="filter-label">Age Group</label>
+                        <select class="filter-select" id="filterAge">
+                            <option value="">All</option>
+                            <option value="18-20">18–20</option>
+                            <option value="21-23">21–23</option>
+                            <option value="24-26">24–26</option>
+                            <option value="27+">27+</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="filter-label">Illness Experience</label>
                         <select class="filter-select" id="filterIllness">
                             <option value="">All</option>
                             <option value="yes">Has Experience</option>
@@ -146,29 +203,54 @@
                     <div class="col-md-2">
                         <label class="filter-label">AI Familiarity</label>
                         <select class="filter-select" id="filterAI">
-                            <option value="">All Levels</option>
+                            <option value="">All</option>
                             <option value="1">Very Familiar</option>
-                            <option value="2">Somewhat</option>
-                            <option value="3">Slightly</option>
+                            <option value="2">Somewhat Familiar</option>
+                            <option value="3">Slightly Familiar</option>
                             <option value="4">Not Familiar</option>
                         </select>
                     </div>
+
                     <div class="col-md-2">
                         <label class="filter-label">Gender</label>
                         <select class="filter-select" id="filterGender">
                             <option value="">All</option>
-                            <option value="male">Male</option>
-                            <option value="female">Female</option>
-                            <option value="nonbinary">Non-binary</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Non-binary">Non-binary</option>
+                            <option value="Prefer not to say">Prefer not to say</option>
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <label class="filter-label">Status</label>
+                        <label class="filter-label">Ancestry</label>
+                        <select class="filter-select" id="filterAncestry">
+                            <option value="">All</option>
+                            <option value="East Asian">East Asian</option>
+                            <option value="South Asian">South Asian</option>
+                            <option value="Black / African descent">Black / African</option>
+                            <option value="Indigenous / First Nations / Métis / Inuit">Indigenous</option>
+                            <option value="Middle Eastern">Middle Eastern</option>
+                            <option value="Latin American / Hispanic">Latin American</option>
+                            <option value="White / European">White / European</option>
+                            <option value="Mixed background">Mixed</option>
+                            <option value="Prefer not to say">Prefer not to say</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="filter-label">Completion Status</label>
                         <select class="filter-select" id="filterStatus">
                             <option value="">All</option>
-                            <option value="complete">Complete</option>
-                            <option value="incomplete">Incomplete</option>
+                            <option value="complete">Completed</option>
+                            <option value="incomplete">Partial</option>
                         </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="filter-label">Start Date</label>
+                        <input class="form-control form-control-custom" type="date" id="filterStartDate">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="filter-label">End Date</label>
+                        <input class="form-control form-control-custom" type="date" id="filterEndDate">
                     </div>
                 </div>
             </div>
@@ -392,15 +474,35 @@
                 const filterSelectors = [
                     'filterUniversity',
                     'filterField',
+                    'filterYear',
+                    'filterAge',
                     'filterIllness',
                     'filterAI',
                     'filterGender',
-                    'filterStatus'
+                    'filterAncestry',
+                    'filterStatus',
+                    'filterStartDate',
+                    'filterEndDate'
                 ];
                 filterSelectors.forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.addEventListener('change', () => loadDashboardData());
                 });
+
+                const resetBtn = document.getElementById('resetFiltersBtn');
+                if (resetBtn) {
+                    resetBtn.addEventListener('click', () => {
+                        filterSelectors.forEach(id => {
+                            const el = document.getElementById(id);
+                            if (!el) return;
+                            if (el.tagName === 'SELECT' || el.tagName === 'INPUT') {
+                                el.value = '';
+                            }
+                        });
+                        loadDashboardData();
+                    });
+                }
+
                 window.__adminFiltersSetup = true;
             }
         }
@@ -409,14 +511,19 @@
             return {
                 university: document.getElementById('filterUniversity')?.value || '',
                 field: document.getElementById('filterField')?.value || '',
+                year: document.getElementById('filterYear')?.value || '',
+                age: document.getElementById('filterAge')?.value || '',
                 illness: document.getElementById('filterIllness')?.value || '',
                 ai: document.getElementById('filterAI')?.value || '',
                 gender: document.getElementById('filterGender')?.value || '',
-                status: document.getElementById('filterStatus')?.value || ''
+                ancestry: document.getElementById('filterAncestry')?.value || '',
+                status: document.getElementById('filterStatus')?.value || '',
+                startDate: document.getElementById('filterStartDate')?.value || '',
+                endDate: document.getElementById('filterEndDate')?.value || ''
             };
         }
 
-        function applyFilters(participants, filters) {
+        function applyFilters(participants, filters, ancestryMap = {}) {
             if (!Array.isArray(participants)) return [];
             const fieldKeywords = {
                 health: ['health'],
@@ -431,6 +538,13 @@
                 if (filters.university) {
                     if ((p.university || '').toLowerCase() !== filters.university.toLowerCase()) return false;
                 }
+                if (filters.year) {
+                    if ((p.year || '').toLowerCase() !== filters.year.toLowerCase() &&
+                        (p.year_other || '').toLowerCase() !== filters.year.toLowerCase()) return false;
+                }
+                if (filters.age) {
+                    if ((p.age_group || '').toLowerCase() !== filters.age.toLowerCase()) return false;
+                }
                 if (filters.illness) {
                     if ((p.illness_experience || '').toLowerCase() !== filters.illness.toLowerCase()) return false;
                 }
@@ -439,6 +553,10 @@
                 }
                 if (filters.gender) {
                     if ((p.gender || '').toLowerCase() !== filters.gender.toLowerCase()) return false;
+                }
+                if (filters.ancestry) {
+                    const myAncestry = (ancestryMap[p.id] || []).map(a => a.toLowerCase());
+                    if (!myAncestry.includes(filters.ancestry.toLowerCase())) return false;
                 }
                 if (filters.field) {
                     const field = (p.field_of_study || p.field_other || '').toLowerCase();
@@ -451,6 +569,13 @@
                     if (filters.status === 'complete' && !isComplete) return false;
                     if (filters.status === 'incomplete' && isComplete) return false;
                 }
+
+                if (filters.startDate || filters.endDate) {
+                    const created = p.created_at ? p.created_at.split('T')[0] : '';
+                    if (filters.startDate && created < filters.startDate) return false;
+                    if (filters.endDate && created > filters.endDate) return false;
+                }
+
                 return true;
             });
         }
@@ -468,7 +593,16 @@
 
                 const allParticipants = await DataSystem.getAllParticipants();
                 const filters = getActiveFilters();
-                const participants = applyFilters(allParticipants, filters);
+
+                // Build ancestry lookup for filtering
+                const ancestryRecords = await DataSystem.getAllAncestryRecords();
+                const ancestryMap = ancestryRecords.reduce((acc, rec) => {
+                    if (!acc[rec.participant_id]) acc[rec.participant_id] = [];
+                    acc[rec.participant_id].push(rec.ancestry);
+                    return acc;
+                }, {});
+
+                const participants = applyFilters(allParticipants, filters, ancestryMap);
                 const completedParticipants = participants.filter(DataSystem.isRecordCompleted);
 
                 const totalFiltered = participants.length;
@@ -486,10 +620,65 @@
                 const today = new Date().toISOString().split('T')[0];
                 const todayCount = completedParticipants.filter(p => p.created_at && p.created_at.startsWith(today)).length;
 
+                // Summary stats
+                const universities = new Set(participants
+                    .map(p => (p.university === 'other' ? p.university_other : p.university) || '')
+                    .map(s => s.toString().trim())
+                    .filter(Boolean)
+                );
+
+                const universityCounts = participants.reduce((acc, p) => {
+                    const key = ((p.university === 'other' ? p.university_other : p.university) || '').toString().trim();
+                    if (!key) return acc;
+                    acc[key] = (acc[key] || 0) + 1;
+                    return acc;
+                }, {});
+
+                const topUniversity = Object.entries(universityCounts)
+                    .sort((a, b) => b[1] - a[1])[0]?.[0] || '--';
+
+                const fieldCounts = participants.reduce((acc, p) => {
+                    const key = ((p.field_of_study || p.field_other) || '').toString().trim();
+                    if (!key) return acc;
+                    acc[key] = (acc[key] || 0) + 1;
+                    return acc;
+                }, {});
+
+                const commonField = Object.entries(fieldCounts)
+                    .sort((a, b) => b[1] - a[1])[0]?.[0] || '--';
+
+                const aiScores = participants
+                    .map(p => Number(p.ai_familiarity))
+                    .filter(n => !Number.isNaN(n) && n > 0);
+                const avgFamiliarity = aiScores.length
+                    ? (aiScores.reduce((a, b) => a + b, 0) / aiScores.length).toFixed(1)
+                    : '--';
+
+                const illnessCount = participants.filter(p => (p.illness_experience || '').toString().toLowerCase().includes('yes')).length;
+                const illnessPct = totalFiltered ? Math.round((illnessCount / totalFiltered) * 100) : 0;
+
                 document.getElementById('totalResponses').textContent = totalFiltered || '--';
                 document.getElementById('completeRate').textContent = totalFiltered ? `${completionRate}%` : '--';
                 document.getElementById('avgTime').textContent = totalFiltered ? `${avgDuration}s` : '--';
                 document.getElementById('todayCount').textContent = totalFiltered ? todayCount : '--';
+
+                document.getElementById('completedResponses').textContent = completedCount || '--';
+                document.getElementById('universitiesCount').textContent = universities.size || '--';
+                document.getElementById('avgFamiliarity').textContent = avgFamiliarity;
+                document.getElementById('illnessPct').textContent = totalFiltered ? `${illnessPct}%` : '--';
+
+                document.getElementById('topUniversity').textContent = topUniversity;
+                document.getElementById('commonField').textContent = commonField;
+
+                const insightEl = document.getElementById('insightText');
+                if (insightEl) {
+                    if (totalFiltered === 0) {
+                        insightEl.style.display = 'none';
+                    } else {
+                        insightEl.style.display = 'block';
+                        insightEl.innerHTML = `<strong>Insight:</strong> Based on ${totalFiltered} responses, <strong>${topUniversity}</strong> is the most represented university and <strong>${commonField}</strong> is the most common field of study.`;
+                    }
+                }
 
                 const tableInfo = document.getElementById('tableInfo');
                 if (tableInfo) {
