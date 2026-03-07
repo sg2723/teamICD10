@@ -461,11 +461,25 @@
         }
 
         async function updateAdminCharts() {
-            const participants = await DataSystem.getCompletedParticipants();
+            let participants = await DataSystem.getCompletedParticipants();
+            if (!participants || participants.length === 0) {
+                participants = await DataSystem.getAllParticipants();
+            }
+
             const total = participants.length;
 
-            // Scenario decision
-            const scenarioDist = await DataSystem.getQuestionDistribution('scenario_decision');
+            // Scenario decision (build distribution directly to avoid relying on completed index)
+            const scenarioCounts = {};
+            participants.forEach(p => {
+                const key = p.scenario_decision || 'Unknown';
+                scenarioCounts[key] = (scenarioCounts[key] || 0) + 1;
+            });
+
+            const scenarioDist = {};
+            for (const [key, count] of Object.entries(scenarioCounts)) {
+                scenarioDist[key] = { count, percentage: total ? Math.round((count / total) * 100) : 0 };
+            }
+
             const scenarioMap = buildChartMapping(scenarioDist, {
                 'Yes, but only with safeguards': 'Yes w/ Safeguards'
             });
