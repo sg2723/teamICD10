@@ -369,8 +369,10 @@
                 
                 // Get statistics
                 const stats = await DataSystem.getSummaryStats();
-                
-                // Check if there's data
+            const allParticipants = await DataSystem.getAllParticipants();
+            const allCount = Array.isArray(allParticipants) ? allParticipants.length : 0;
+            
+            // Check if there's data
             if (!stats.totalCompleted || stats.totalCompleted === 0) {
                 // No data - show placeholders
                 document.getElementById('totalResponses').textContent = '--';
@@ -393,7 +395,7 @@
                     tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted">No survey responses yet</td></tr>';
                 }
                 const tableInfo = document.getElementById('tableInfo');
-                if (tableInfo) tableInfo.textContent = 'No responses yet.';
+                if (tableInfo) tableInfo.textContent = `No completed responses yet (stored: ${allCount}).`;
                 return;
             }
             
@@ -402,9 +404,8 @@
             document.getElementById('avgTime').textContent = stats.avgDurationSeconds ? `${stats.avgDurationSeconds}s` : '--';
             document.getElementById('todayCount').textContent = stats.todayCount || 0;
 
-            // Update charts and table
-            await updateAdminCharts();
-            await loadRawDataTable();
+            const tableInfo = document.getElementById('tableInfo');
+            if (tableInfo) tableInfo.textContent = `Showing ${stats.totalCompleted} completed responses (stored: ${allCount} total).`;
 
             // Refresh periodically so new submissions appear without reload
             if (!window.__adminRefreshInterval) {
@@ -455,6 +456,9 @@
         }
 
         async function updateAdminCharts() {
+            const participants = await DataSystem.getCompletedParticipants();
+            const total = participants.length;
+
             // Scenario decision
             const scenarioDist = await DataSystem.getQuestionDistribution('scenario_decision');
             const scenarioMap = buildChartMapping(scenarioDist, {
@@ -462,7 +466,17 @@
             });
             updateBarChart(document.querySelector('#overview .bar-chart'), scenarioMap);
 
-            // (Optional) add more chart updates here if desired
+            // Trust vs Bias (based on survey questions)
+            const biasBeliefCount = participants.filter(p => (p.bias_belief || '').toString().toLowerCase().startsWith('y')).length;
+            const biasTestingCount = participants.filter(p => Number(p.bias_importance) >= 4).length;
+
+            const biasMap = {
+                'Believe Bias Possible': total ? Math.round((biasBeliefCount / total) * 100) : 0,
+                'Bias Testing Important': total ? Math.round((biasTestingCount / total) * 100) : 0
+            };
+
+            const trustChart = document.querySelectorAll('#overview .bar-chart')[1];
+            updateBarChart(trustChart, biasMap);
         }
 
         async function loadRawDataTable() {
