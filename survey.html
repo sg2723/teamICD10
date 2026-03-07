@@ -525,14 +525,14 @@
                             <!-- Role of AI -->
                             <div class="mb-4">
                                 <label class="form-label-custom">In your opinion, what role should AI play in cancer diagnosis?</label>
-                                <textarea class="form-control form-control-custom" rows="4" 
+                                <textarea class="form-control form-control-custom" name="role_of_ai" rows="4" 
                                           placeholder="Share your thoughts on how AI should be used (or not used) in cancer diagnosis..."></textarea>
                             </div>
                             
                             <!-- Safeguards -->
                             <div class="mb-4">
                                 <label class="form-label-custom">What safeguards would you want before AI is used in healthcare decisions?</label>
-                                <textarea class="form-control form-control-custom" rows="4" 
+                                <textarea class="form-control form-control-custom" name="safeguards_open" rows="4" 
                                           placeholder="Describe any conditions, requirements, or protections you would want in place..."></textarea>
                             </div>
                             
@@ -947,11 +947,11 @@
             const scenarioInput = document.querySelector('input[name="scenario"]:checked');
             if (scenarioInput) data.scenario_decision = scenarioInput.value;
             
-            // Open Responses
-            const roleOfAI = document.querySelector('section[data-section="6"] textarea:first-child');
+            // Open Responses (using name attribute)
+            const roleOfAI = document.querySelector('textarea[name="role_of_ai"]');
             if (roleOfAI && roleOfAI.value) data.role_of_ai = roleOfAI.value;
             
-            const safeguardsOpen = document.querySelector('section[data-section="6"] textarea:last-child');
+            const safeguardsOpen = document.querySelector('textarea[name="safeguards_open"]');
             if (safeguardsOpen && safeguardsOpen.value) data.safeguards_open = safeguardsOpen.value;
             
             // Multi-select: Ancestry
