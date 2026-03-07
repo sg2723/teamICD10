@@ -657,59 +657,50 @@
                 const illnessCount = participants.filter(p => (p.illness_experience || '').toString().toLowerCase().includes('yes')).length;
                 const illnessPct = totalFiltered ? Math.round((illnessCount / totalFiltered) * 100) : 0;
 
-                const totalEl = document.getElementById('totalResponses');
-                if (totalEl) totalEl.textContent = totalFiltered || '--';
-
-                const completeEl = document.getElementById('completeRate');
-                if (completeEl) completeEl.textContent = totalFiltered ? `${completionRate}%` : '--';
-
-                const avgTimeEl = document.getElementById('avgTime');
-                if (avgTimeEl) avgTimeEl.textContent = totalFiltered ? `${avgDuration}s` : '--';
-
-                const todayEl = document.getElementById('todayCount');
-                if (todayEl) todayEl.textContent = totalFiltered ? todayCount : '--';
-
-                const completedEl = document.getElementById('completedResponses');
-                if (completedEl) completedEl.textContent = completedCount || '--';
-
-                const uniEl = document.getElementById('universitiesCount');
-                if (uniEl) uniEl.textContent = universities.size || '--';
-
-                const famEl = document.getElementById('avgFamiliarity');
-                if (famEl) famEl.textContent = avgFamiliarity;
-
-                const illnessEl = document.getElementById('illnessPct');
-                if (illnessEl) illnessEl.textContent = totalFiltered ? `${illnessPct}%` : '--';
-
-                const topUniEl = document.getElementById('topUniversity');
-                if (topUniEl) topUniEl.textContent = topUniversity;
-
-                const commonFieldEl = document.getElementById('commonField');
-                if (commonFieldEl) commonFieldEl.textContent = commonField;
-
-                const insightEl = document.getElementById('insightText');
-                if (insightEl) {
-                    if (totalFiltered === 0) {
-                        insightEl.style.display = 'none';
-                    } else {
-                        insightEl.style.display = 'block';
-                        insightEl.innerHTML = `<strong>Insight:</strong> Based on ${totalFiltered} responses, <strong>${topUniversity}</strong> is the most represented university and <strong>${commonField}</strong> is the most common field of study.`;
+                // Render dashboard (safe, per-element)
+                try {
+                    function safeText(id, value) {
+                        const el = document.getElementById(id);
+                        if (el) el.textContent = value;
                     }
-                }
 
-                const tableInfo = document.getElementById('tableInfo');
-                if (tableInfo) {
-                    if (totalFiltered === 0) {
-                        tableInfo.textContent = 'No responses match the current filters.';
-                    } else if (filters.university || filters.field || filters.illness || filters.ai || filters.gender || filters.status) {
-                        tableInfo.textContent = `Showing ${totalFiltered} responses (filtered from ${allParticipants.length} total).`;
-                    } else {
-                        tableInfo.textContent = `Showing ${totalFiltered} responses (all stored participants).`;
+                    safeText('totalResponses', totalFiltered || '--');
+                    safeText('completeRate', totalFiltered ? `${completionRate}%` : '--');
+                    safeText('avgTime', totalFiltered ? `${avgDuration}s` : '--');
+                    safeText('todayCount', totalFiltered ? todayCount : '--');
+                    safeText('completedResponses', completedCount || '--');
+                    safeText('universitiesCount', universities.size || '--');
+                    safeText('avgFamiliarity', avgFamiliarity);
+                    safeText('illnessPct', totalFiltered ? `${illnessPct}%` : '--');
+                    safeText('topUniversity', topUniversity);
+                    safeText('commonField', commonField);
+
+                    const insightEl = document.getElementById('insightText');
+                    if (insightEl) {
+                        if (totalFiltered === 0) {
+                            insightEl.style.display = 'none';
+                        } else {
+                            insightEl.style.display = 'block';
+                            insightEl.innerHTML = `<strong>Insight:</strong> Based on ${totalFiltered} responses, <strong>${topUniversity}</strong> is the most represented university and <strong>${commonField}</strong> is the most common field of study.`;
+                        }
                     }
-                }
 
-                await updateAdminCharts(completedParticipants.length > 0 ? completedParticipants : participants);
-                await loadRawDataTable(participants);
+                    const tableInfo = document.getElementById('tableInfo');
+                    if (tableInfo) {
+                        if (totalFiltered === 0) {
+                            tableInfo.textContent = 'No responses match the current filters.';
+                        } else if (filters.university || filters.field || filters.illness || filters.ai || filters.gender || filters.status) {
+                            tableInfo.textContent = `Showing ${totalFiltered} responses (filtered from ${allParticipants.length} total).`;
+                        } else {
+                            tableInfo.textContent = `Showing ${totalFiltered} responses (all stored participants).`;
+                        }
+                    }
+
+                    await updateAdminCharts(completedParticipants.length > 0 ? completedParticipants : participants);
+                    await loadRawDataTable(participants);
+                } catch (renderError) {
+                    console.error('Error rendering dashboard:', renderError);
+                }
 
                 // Refresh periodically so new submissions appear without reload
                 if (!window.__adminRefreshInterval) {
@@ -729,17 +720,14 @@
                 }
 
                 // Show placeholders on error (guard against missing elements)
-                const totalEl = document.getElementById('totalResponses');
-                if (totalEl) totalEl.textContent = '--';
-
-                const completeEl = document.getElementById('completeRate');
-                if (completeEl) completeEl.textContent = '--';
-
-                const avgTimeEl = document.getElementById('avgTime');
-                if (avgTimeEl) avgTimeEl.textContent = '--';
-
-                const todayEl = document.getElementById('todayCount');
-                if (todayEl) todayEl.textContent = '--';
+                function safeText(id, value) {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = value;
+                }
+                safeText('totalResponses', '--');
+                safeText('completeRate', '--');
+                safeText('avgTime', '--');
+                safeText('todayCount', '--');
 
                 // Replace chart percentages with --%
                 document.querySelectorAll('.bar-fill').forEach(bar => {
