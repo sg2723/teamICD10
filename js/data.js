@@ -455,7 +455,13 @@ async function exportToJSON() {
 
 // Get Raw Data Table
 async function getRawDataTable(limit = 100) {
-    const participants = await getCompletedParticipants();
+    let participants = await getCompletedParticipants();
+
+    // If completed records are missing due to storage mismatch (boolean vs string), fall back to all participants
+    if (!participants || participants.length === 0) {
+        participants = await getAllParticipants();
+    }
+
     return participants.slice(0, limit).map(p => ({
         id: p.id,
         date: p.created_at ? p.created_at.split('T')[0] : '',
