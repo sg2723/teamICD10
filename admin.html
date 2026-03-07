@@ -402,20 +402,40 @@
                                     <th>Date</th>
                                     <th>University</th>
                                     <th>Field</th>
+                                    <th>Year</th>
                                     <th>Illness Exp.</th>
-                                    <th>AI Familiar</th>
-                                    <th>Trust Score</th>
-                                    <th>Safeguards</th>
+                                    <th>Age</th>
+                                    <th>Gender</th>
+                                    <th>Trust</th>
+                                    <th>Scenario</th>
                                     <th>Status</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="responseTable">
-                                <tr><td colspan="10" class="text-center text-muted">Loading survey responses...</td></tr>
+                                <tr><td colspan="12" class="text-center text-muted">Loading survey responses...</td></tr>
                             </tbody>
                         </table>
                     </div>
                     <p id="tableInfo" class="text-muted small mt-2">Loading data...</p>
+                </div>
+
+                <!-- Details Modal -->
+                <div class="modal fade" id="detailModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Response Details</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body" id="detailContent">
+                                Loading...
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Delete Responses -->
@@ -839,13 +859,14 @@
                         <td>${p.created_at ? p.created_at.split('T')[0] : ''}</td>
                         <td>${p.university || p.university_other || ''}</td>
                         <td>${p.field_of_study || p.field_other || ''}</td>
+                        <td>${p.year || ''}</td>
                         <td>${p.illness_experience || ''}</td>
-                        <td>${p.ai_familiarity || ''}</td>
-                        <td>${p.comfort_score || ''}</td>
+                        <td>${p.age_group || ''}</td>
+                        <td>${p.gender || p.gender_other || ''}</td>
                         <td>${p.trust_ai || ''}</td>
-                        <td>${p.trust_safeguards || ''}</td>
+                        <td>${p.scenario_decision ? p.scenario_decision.substring(0, 15) + (p.scenario_decision.length > 15 ? '...' : '') : ''}</td>
                         <td><span class="badge ${completed === 'Complete' ? 'bg-success' : 'bg-warning'}">${completed}</span></td>
-                        <td><button class="btn btn-sm btn-outline-danger" onclick="deleteParticipantRow(${p.id})"><i class="fas fa-trash"></i> Delete</button></td>
+                        <td><button class="btn btn-sm btn-outline-primary" onclick="viewParticipantDetails(${p.id})"><i class="fas fa-eye"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="deleteParticipantRow(${p.id})"><i class="fas fa-trash"></i></button></td>
                     </tr>
                     `;
                 }).join('');
@@ -867,6 +888,73 @@
             } catch (error) {
                 console.error('Error deleting participant:', error);
                 alert('Could not delete the response. Please try again.');
+            }
+        }
+        
+        // View participant details in modal
+        async function viewParticipantDetails(id) {
+            try {
+                await DataSystem.initialize();
+                const allParticipants = await DataSystem.getAllParticipants();
+                const participant = allParticipants.find(p => p.id === Number(id));
+                
+                if (!participant) {
+                    alert('Participant not found');
+                    return;
+                }
+                
+                // Get related data
+                const ancestry = await DataSystem.getParticipantAncestry(Number(id));
+                const concernsRaw = await DataSystem.getParticipantConcerns(Number(id));
+                const concerns = concernsRaw || [];
+                const safeguardsRaw = await DataSystem.getParticipantSafeguards(Number(id));
+                const safeguards = safeguardsRaw || [];
+                
+                const details = `
+                    <h5>Survey Response #${participant.id}</h5>
+                    <p class="text-muted">Submitted: ${participant.created_at || 'N/A'}</p>
+                    
+                    <h6 class="mt-3">Background</h6>
+                    <table class="table table-sm table-bordered">
+                        <tr><td><strong>University</strong></td><td>${participant.university || participant.university_other || 'N/A'}</td></tr>
+                        <tr><td><strong>Field of Study</strong></td><td>${participant.field_of_study || participant.field_other || 'N/A'}</td></tr>
+                        <tr><td><strong>Year</strong></td><td>${participant.year || 'N/A'}</td></tr>
+                        <tr><td><strong>Age Group</strong></td><td>${participant.age_group || 'N/A'}</td></tr>
+                        <tr><td><strong>Gender</strong></td><td>${participant.gender || participant.gender_other || 'N/A'}</td></tr>
+                        <tr><td><strong>Illness Experience</strong></td><td>${participant.illness_experience || 'N/A'}</td></tr>
+                    </table>
+                    
+                    <h6 class="mt-3">AI Attitudes</h6>
+                    <table class="table table-sm table-bordered">
+                        <tr><td><strong>Aware of AI in Healthcare</strong></td><td>${participant.aware_ai || 'N/A'}</td></tr>
+                        <tr><td><strong>Trust in AI</strong></td><td>${participant.trust_ai || 'N/A'}</td></tr>
+                        <tr><td><strong>Want Doctor Verification</strong></td><td>${participant.doctor_verify || 'N/A'}</td></tr>
+                        <tr><td><strong>Believe in Bias</strong></td><td>${participant.bias_belief || 'N/A'}</td></tr>
+                        <tr><td><strong>Scenario Decision</strong></td><td>${participant.scenario_decision || 'N/A'}</td></tr>
+                    </table>
+                    
+                    <h6 class="mt-3">Open Responses</h6>
+                    <table class="table table-sm table-bordered">
+                        <tr><td><strong>Role of AI</strong></td><td>${participant.role_of_ai || 'Not provided'}</td></tr>
+                        <tr><td><strong>Preferred Safeguards</strong></td><td>${participant.safeguards_open || 'Not provided'}</td></tr>
+                    </table>
+                    
+                    <h6 class="mt-3">Multi-Select</h6>
+                    <table class="table table-sm table-bordered">
+                        <tr><td><strong>Ancestry</strong></td><td>${ancestry && ancestry.length > 0 ? ancestry.join(', ') : 'Not selected'}</td></tr>
+                        <tr><td><strong>Concerns</strong></td><td>${concerns && concerns.length > 0 ? concerns.join(', ') : 'Not selected'}</td></tr>
+                        <tr><td><strong>Safeguards</strong></td><td>${safeguards && safeguards.length > 0 ? safeguards.join(', ') : 'Not selected'}</td></tr>
+                    </table>
+                `;
+                
+                // Show in a simple alert or create a modal
+                document.getElementById('detailContent').innerHTML = details;
+                const modal = new bootstrap.Modal(document.getElementById('detailModal'));
+                modal.show();
+                
+            } catch (error) {
+                console.error('Error viewing participant:', error);
+                alert('Could not load participant details.');
             }
         }
 
