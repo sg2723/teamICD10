@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consent Form | AI Cancer Diagnosis Survey</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="logo.png" alt="Team SynergyIQ" height="40" class="me-2">
+                <span class="brand-gradient">Team SynergyIQ</span>
+            </a>
+            <div class="ms-auto">
+                <a href="index.html" class="text-white text-decoration-none">
+                    <i class="fas fa-home me-1"></i> Home
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5 mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card-custom p-5 fade-in">
+                    <div class="text-center mb-4">
+                        <div class="display-4 mb-3">
+                            <i class="fas fa-clipboard-check text-primary"></i>
+                        </div>
+                        <h1 class="fw-bold">Consent to Participate</h1>
+                        <p class="text-muted">Please read the following information carefully before proceeding</p>
+                    </div>
+
+                    <!-- Research Purpose -->
+                    <div class="consent-box">
+                        <h5 class="fw-semibold mb-3">
+                            <i class="fas fa-bullseye text-primary me-2"></i>Research Purpose
+                        </h5>
+                        <p class="mb-0">
+                            This survey aims to understand how university students perceive the use of artificial intelligence 
+                            in cancer diagnosis. We are examining attitudes toward trust, fairness, bias, and the role of 
+                            human oversight in healthcare technology.
+                        </p>
+                    </div>
+
+                    <!-- What You'll Do -->
+                    <div class="consent-box">
+                        <h5 class="fw-semibold mb-3">
+                            <i class="fas fa-tasks text-primary me-2"></i>What is Involved
+                        </h5>
+                        <p class="mb-2">If you agree to participate, you will:</p>
+                        <ul class="mb-0">
+                            <li>Complete an online survey (~3-5 minutes)</li>
+                            <li>Answer questions about your background, attitudes, and opinions</li>
+                            <li>Provide feedback on ethical concerns and policy preferences</li>
+                        </ul>
+                    </div>
+
+                    <!-- Privacy -->
+                    <div class="consent-box">
+                        <h5 class="fw-semibold mb-3">
+                            <i class="fas fa-shield-alt text-primary me-2"></i>Privacy & Anonymity
+                        </h5>
+                        <ul class="mb-0">
+                            <li>Your responses are completely <strong>anonymous</strong></li>
+                            <li>No personal identifying information is collected</li>
+                            <li>Data is stored securely and used only for academic research</li>
+                            <li>Results are reported only in aggregate form</li>
+                        </ul>
+                    </div>
+
+                    <!-- Time -->
+                    <div class="consent-box">
+                        <h5 class="fw-semibold mb-3">
+                            <i class="fas fa-clock text-primary me-2"></i>Time Commitment
+                        </h5>
+                        <p class="mb-0">The survey takes approximately <strong>3-5 minutes</strong> to complete.</p>
+                    </div>
+
+                    <!-- Disclaimer -->
+                    <div class="consent-box">
+                        <h5 class="fw-semibold mb-3">
+                            <i class="fas fa-exclamation-triangle text-warning me-2"></i>Important Disclaimer
+                        </h5>
+                        <p class="mb-0">
+                            This survey is for <strong>academic research purposes only</strong>. It does not provide 
+                            medical advice, diagnosis, or treatment. The views expressed are those of participants 
+                            and do not represent medical recommendations.
+                        </p>
+                    </div>
+
+                    <!-- Consent Checkboxes -->
+                    <div class="mt-4">
+                        <h5 class="fw-semibold mb-3">Consent Agreement</h5>
+                        
+                        <div class="checkbox-card" onclick="toggleCheckbox(this)">
+                            <div class="checkbox-indicator"></div>
+                            <span>I confirm that I am <strong>18 years of age or older</strong></span>
+                        </div>
+                        
+                        <div class="checkbox-card" onclick="toggleCheckbox(this)">
+                            <div class="checkbox-indicator"></div>
+                            <span>I have read and understood the information above</span>
+                        </div>
+                        
+                        <div class="checkbox-card" onclick="toggleCheckbox(this)">
+                            <div class="checkbox-indicator"></div>
+                            <span>I <strong>consent</strong> to participate in this survey</span>
+                        </div>
+                        
+                        <div class="checkbox-card" onclick="toggleCheckbox(this)">
+                            <div class="checkbox-indicator"></div>
+                            <span>I agree to the anonymous use of my responses in academic presentations</span>
+                        </div>
+                    </div>
+
+                    <!-- Warning Message -->
+                    <div id="consentWarning" class="alert alert-warning mt-3" style="display: none;">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        Please check all boxes to continue.
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-between mt-5">
+                        <a href="index.html" class="btn btn-secondary-custom">
+                            <i class="fas fa-arrow-left me-2"></i> Back
+                        </a>
+                        <button type="button" class="btn btn-primary-custom" onclick="proceedToSurvey()">
+                            Begin Survey <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Research Team -->
+                <div class="text-center mt-4">
+                    <p class="text-muted small">
+                        <i class="fas fa-envelope me-1"></i> 
+                        Questions? Contact: <a href="mailto:research@example.edu">research@example.edu</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let checkedBoxes = 0;
+        const totalBoxes = 4;
+        
+        function toggleCheckbox(card) {
+            card.classList.toggle('selected');
+            
+            // Add or remove hidden input
+            const existingInput = card.querySelector('input[type="checkbox"]');
+            if (existingInput) {
+                existingInput.remove();
+            } else {
+                const input = document.createElement('input');
+                input.type = 'checkbox';
+                input.checked = true;
+                card.appendChild(input);
+            }
+            
+            // Update count
+            checkedBoxes = document.querySelectorAll('.checkbox-card.selected').length;
+            
+            // Hide warning if all checked
+            if (checkedBoxes === totalBoxes) {
+                document.getElementById('consentWarning').style.display = 'none';
+            }
+        }
+        
+        function proceedToSurvey() {
+            checkedBoxes = document.querySelectorAll('.checkbox-card.selected').length;
+            
+            if (checkedBoxes < totalBoxes) {
+                document.getElementById('consentWarning').style.display = 'block';
+                return;
+            }
+            
+            // Store consent in session
+            sessionStorage.setItem('consentGiven', 'true');
+            sessionStorage.setItem('consentTime', new Date().toISOString());
+            
+            // Redirect to survey
+            window.location.href = 'survey.html';
+        }
+    </script>
+</body>
+</html>

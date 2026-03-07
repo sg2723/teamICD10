@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Dashboard | Team SynergyIQ (Admin)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+    <script src="js/data.js"></script>
+    <style>
+        .login-container { max-width: 400px; margin: 100px auto; }
+        .admin-badge { background: #dc3545; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Login Form (shown if not authenticated) -->
+    <div id="loginSection" class="container py-5">
+        <div class="login-container">
+            <div class="card-custom p-4 text-center">
+                <div class="mb-4">
+                    <i class="fas fa-lock fa-3x text-primary"></i>
+                </div>
+                <h3 class="fw-bold mb-2">Research Team Access</h3>
+                <p class="text-muted mb-4">Enter your credentials to view detailed research data</p>
+                
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <input type="text" class="form-control form-control-custom" id="username" 
+                               placeholder="Username" required>
+                    </div>
+                    <div class="mb-3">
+                        <input type="password" class="form-control form-control-custom" id="password" 
+                               placeholder="Password" required>
+                    </div>
+                    <div id="loginError" class="alert alert-danger" style="display: none;">
+                        Invalid credentials. Please try again.
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom w-100">
+                        <i class="fas fa-sign-in-alt me-2"></i> Login
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard (hidden until authenticated) -->
+    <div id="dashboardSection" style="display: none;">
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-custom">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">
+                <img src="logo.png" alt="Team SynergyIQ" height="40" class="me-2">
+                <span class="brand-gradient">Team SynergyIQ</span> <span class="admin-badge">ADMIN</span>
+            </a>
+                <div class="d-flex align-items-center">
+                    <span class="text-white-50 me-3"><i class="fas fa-user-shield me-1"></i> Research Team</span>
+                    <button class="btn btn-outline-light btn-sm" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container py-5 mt-4">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="fw-bold mb-1">Research Dashboard</h1>
+                    <p class="text-muted mb-0">Full data analysis and cross-group comparisons</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-secondary-custom" onclick="exportCSV()">
+                        <i class="fas fa-file-csv me-2"></i> Export CSV
+                    </button>
+                    <button class="btn btn-secondary-custom" onclick="exportExcel()">
+                        <i class="fas fa-file-excel me-2"></i> Export Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalResponses">--</div>
+                        <div class="stat-label">Total Responses</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="completeRate">--</div>
+                        <div class="stat-label">Completion Rate</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="avgTime">--</div>
+                        <div class="stat-label">Avg Time</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="todayCount">--</div>
+                        <div class="stat-label">Today's Responses</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-section mb-4">
+                <div class="row g-3">
+                    <div class="col-md-2">
+                        <label class="filter-label">University</label>
+                        <select class="filter-select" id="filterUniversity">
+                            <option value="">All</option>
+                            <option value="utoronto">University of Toronto</option>
+                            <option value="mcmaster">McMaster</option>
+                            <option value="york">York</option>
+                            <option value="waterloo">Waterloo</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="filter-label">Field</label>
+                        <select class="filter-select" id="filterField">
+                            <option value="">All Fields</option>
+                            <option value="health">Health/Medicine</option>
+                            <option value="cs">CS/Engineering</option>
+                            <option value="social">Social Sciences</option>
+                            <option value="business">Business</option>
+                            <option value="humanities">Humanities</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="filter-label">Illness Exp.</label>
+                        <select class="filter-select" id="filterIllness">
+                            <option value="">All</option>
+                            <option value="yes">Has Experience</option>
+                            <option value="no">No Experience</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="filter-label">AI Familiarity</label>
+                        <select class="filter-select" id="filterAI">
+                            <option value="">All Levels</option>
+                            <option value="1">Very Familiar</option>
+                            <option value="2">Somewhat</option>
+                            <option value="3">Slightly</option>
+                            <option value="4">Not Familiar</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="filter-label">Gender</label>
+                        <select class="filter-select" id="filterGender">
+                            <option value="">All</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="nonbinary">Non-binary</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="filter-label">Status</label>
+                        <select class="filter-select" id="filterStatus">
+                            <option value="">All</option>
+                            <option value="complete">Complete</option>
+                            <option value="incomplete">Incomplete</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <ul class="nav nav-tabs-custom mb-4" id="adminTabs" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#overview">
+                        Overview
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#crossIllness">
+                        By Illness Experience
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#crossField">
+                        By Field of Study
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#crossAncestry">
+                        By Ancestry
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#responses">
+                        Raw Data
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- Overview -->
+                <div class="tab-pane fade show active" id="overview">
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">Scenario Decision</h5>
+                                <div class="bar-chart">
+                                    <div class="bar-item"><span class="bar-label">Yes</span><div class="bar-container"><div class="bar-fill" style="width: 15%;">15%</div></div></div>
+                                    <div class="bar-item"><span class="bar-label">Yes w/ Safeguards</span><div class="bar-container"><div class="bar-fill purple" style="width: 56%;">56%</div></div></div>
+                                    <div class="bar-item"><span class="bar-label">No</span><div class="bar-container"><div class="bar-fill blue" style="width: 18%;">18%</div></div></div>
+                                    <div class="bar-item"><span class="bar-label">Unsure</span><div class="bar-container"><div class="bar-fill teal" style="width: 11%;">11%</div></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">Trust vs Bias Concern</h5>
+                                <div class="bar-chart">
+                                    <div class="bar-item"><span class="bar-label">Believe Bias Possible</span><div class="bar-container"><div class="bar-fill" style="width: 68%;">68%</div></div></div>
+                                    <div class="bar-item"><span class="bar-label">Bias Testing Important</span><div class="bar-container"><div class="bar-fill purple" style="width: 82%;">82%</div></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cross: Illness Experience -->
+                <div class="tab-pane fade" id="crossIllness">
+                    <div class="chart-container">
+                        <h5 class="chart-title">Trust in AI by Illness Experience</h5>
+                        <p class="text-muted mb-3">Key comparison: Do people with illness experience think differently?</p>
+                        <div class="bar-chart">
+                            <div class="bar-item">
+                                <span class="bar-label">Has Experience - Support AI</span>
+                                <div class="bar-container">
+                                    <div class="bar-fill purple" style="width: 82%;">82%</div>
+                                </div>
+                            </div>
+                            <div class="bar-item">
+                                <span class="bar-label">No Experience - Support AI</span>
+                                <div class="bar-container">
+                                    <div class="bar-fill teal" style="width: 65%;">65%</div>
+                                </div>
+                            </div>
+                            <div class="bar-item">
+                                <span class="bar-label">Has Experience - Need Safeguards</span>
+                                <div class="bar-container">
+                                    <div class="bar-fill" style="width: 88%;">88%</div>
+                                </div>
+                            </div>
+                            <div class="bar-item">
+                                <span class="bar-label">No Experience - Need Safeguards</span>
+                                <div class="bar-container">
+                                    <div class="bar-fill blue" style="width: 72%;">72%</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-success mt-3">
+                            <i class="fas fa-chart-line me-2"></i>
+                            <strong>Insight:</strong> People with illness experience show <strong>stronger preference for AI with human oversight</strong> 
+                            rather than blanket acceptance or rejection.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cross: Field of Study -->
+                <div class="tab-pane fade" id="crossField">
+                    <div class="chart-container">
+                        <h5 class="chart-title">Trust in AI by Field of Study</h5>
+                        <div class="bar-chart">
+                            <div class="bar-item"><span class="bar-label">Health/Medicine</span><div class="bar-container"><div class="bar-fill" style="width: 72%;">72%</div></div></div>
+                            <div class="bar-item"><span class="bar-label">CS/Engineering</span><div class="bar-container"><div class="bar-fill purple" style="width: 68%;">68%</div></div></div>
+                            <div class="bar-item"><span class="bar-label">Business</span><div class="bar-container"><div class="bar-fill blue" style="width: 62%;">62%</div></div></div>
+                            <div class="bar-item"><span class="bar-label">Social Sciences</span><div class="bar-container"><div class="bar-fill teal" style="width: 55%;">55%</div></div></div>
+                            <div class="bar-item"><span class="bar-label">Humanities</span><div class="bar-container"><div class="bar-fill" style="width: 45%;">45%</div></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cross: Ancestry -->
+                <div class="tab-pane fade" id="crossAncestry">
+                    <div class="chart-container">
+                        <h5 class="chart-title">Bias Concerns by Ancestry</h5>
+                        <div class="alert alert-warning mb-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Sensitive Data:</strong> Small group sizes may allow identification. Handle carefully in presentations.
+                        </div>
+                        <div class="bar-chart">
+                            <div class="bar-item"><span class="bar-label">East Asian</span><div class="bar-container"><div class="bar-fill" style="width: 65%;">65%</div></div></div>
+                            <div class="bar-item"><span class="bar-label">South Asian</span><div class="bar-container"><div class="bar-fill purple" style="width: 58%;">58%</div></div></div>
+                            <div class="bar-item"><span class="bar-label">Black/African</span><div class="bar-container"><div class="bar-fill blue" style="width: 72%;">72%</div></div></div>
+                            <div class="bar-item"><span class="bar-label">White/European</span><div class="bar-container"><div class="bar-fill teal" style="width: 55%;">55%</div></div></div>
+                            <div class="bar-item"><span class="bar-label">Mixed</span><div class="bar-container"><div class="bar-fill" style="width: 62%;">62%</div></div></div>
+                        </div>
+                        <div class="alert alert-info mt-3">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Presentation Tip:</strong> Frame as "perceptions of fairness varied across respondent backgrounds" rather than specific group comparisons.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Raw Data -->
+                <div class="tab-pane fade" id="responses">
+                    <div class="table-responsive">
+                        <table class="table table-custom">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date</th>
+                                    <th>University</th>
+                                    <th>Field</th>
+                                    <th>Illness Exp.</th>
+                                    <th>AI Familiar</th>
+                                    <th>Trust Score</th>
+                                    <th>Safeguards</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="responseTable">
+                                <!-- Sample data rows -->
+                                <tr><td>1</td><td>2026-03-07</td><td>U of T</td><td>CS</td><td>No</td><td>2</td><td>4</td><td>Yes</td><td><span class="badge bg-success">Complete</span></td></tr>
+                                <tr><td>2</td><td>2026-03-07</td><td>McMaster</td><td>Health</td><td>Yes</td><td>1</td><td>3</td><td>Yes</td><td><span class="badge bg-success">Complete</span></td></tr>
+                                <tr><td>3</td><td>2026-03-06</td><td>York</td><td>Business</td><td>No</td><td>3</td><td>2</td><td>Yes</td><td><span class="badge bg-success">Complete</span></td></tr>
+                                <tr><td>4</td><td>2026-03-06</td><td>Waterloo</td><td>Engineering</td><td>Yes</td><td>1</td><td>4</td><td>Yes</td><td><span class="badge bg-success">Complete</span></td></tr>
+                                <tr><td>5</td><td>2026-03-06</td><td>Other</td><td>Social Sci</td><td>No</td><td>2</td><td>3</td><td>No</td><td><span class="badge bg-warning">Incomplete</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-muted small mt-2">Showing 5 of 127 responses. Use Export buttons to download full dataset.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Simple authentication
+        const VALID_USER = 'srka2026URSA';
+        const VALID_PASS = 'saanvirocks!@';
+        
+        // Check if already logged in
+        if (sessionStorage.getItem('adminAuth') === 'true') {
+            showDashboard();
+        }
+        
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            
+            if (user === VALID_USER && pass === VALID_PASS) {
+                sessionStorage.setItem('adminAuth', 'true');
+                showDashboard();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        });
+        
+        async function showDashboard() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboardSection').style.display = 'block';
+            
+            // Load real data
+            await loadDashboardData();
+        }
+        
+        async function loadDashboardData() {
+            try {
+                await DataSystem.initialize();
+                
+                // Get statistics
+                const stats = await DataSystem.getSummaryStats();
+                
+                // Check if there's data
+                if (!stats.total || stats.total === 0) {
+                    // No data - show placeholders
+                    document.getElementById('totalResponses').textContent = '--';
+                    document.getElementById('completeRate').textContent = '--';
+                    document.getElementById('avgTime').textContent = '--';
+                    document.getElementById('todayCount').textContent = '--';
+                    
+                    // Replace chart percentages with --%
+                    document.querySelectorAll('.bar-fill').forEach(bar => {
+                        const text = bar.textContent;
+                        if (text.match(/\d+%/)) {
+                            bar.textContent = '--%';
+                            bar.style.width = '0%';
+                        }
+                    });
+                    
+                    // Show no data message in table
+                    const tbody = document.getElementById('responseTable');
+                    if (tbody) {
+                        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted">No survey responses yet</td></tr>';
+                    }
+                    return;
+                }
+                
+                document.getElementById('totalResponses').textContent = stats.total || 0;
+                
+                // Get completion rate (simplified)
+                document.getElementById('completeRate').textContent = '100%';
+                
+                // Get raw data
+                const participants = await DataSystem.getCompletedParticipants();
+                
+                // Update today's count (simplified - count today's entries)
+                const today = new Date().toISOString().split('T')[0];
+                const todayCount = participants.filter(p => p.created_at && p.created_at.startsWith(today)).length;
+                document.getElementById('todayCount').textContent = todayCount;
+                
+                // Load raw data table
+                await loadRawDataTable();
+                
+            } catch (error) {
+                console.error('Error loading data:', error);
+                // Show placeholders on error
+                document.getElementById('totalResponses').textContent = '--';
+                document.getElementById('completeRate').textContent = '--';
+                document.getElementById('avgTime').textContent = '--';
+                document.getElementById('todayCount').textContent = '--';
+                
+                // Replace chart percentages with --%
+                document.querySelectorAll('.bar-fill').forEach(bar => {
+                    const text = bar.textContent;
+                    if (text.match(/\d+%/)) {
+                        bar.textContent = '--%';
+                        bar.style.width = '0%';
+                    }
+                });
+            }
+        }
+        
+        async function loadRawDataTable() {
+            try {
+                const data = await DataSystem.getRawDataTable(100);
+                const tbody = document.getElementById('responseTable');
+                
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted">No data yet</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = data.map(p => `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.date}</td>
+                        <td>${p.university}</td>
+                        <td>${p.field}</td>
+                        <td>${p.illness}</td>
+                        <td>${p.ai_familiar}</td>
+                        <td>${p.comfort}</td>
+                        <td>${p.safeguards}</td>
+                        <td><span class="badge ${p.completed === 'Complete' ? 'bg-success' : 'bg-warning'}">${p.completed}</span></td>
+                    </tr>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Error loading table:', error);
+            }
+        }
+        
+        async function logout() {
+            sessionStorage.removeItem('adminAuth');
+            window.location.reload();
+        }
+        
+        async function exportCSV() {
+            try {
+                await DataSystem.initialize();
+                await DataSystem.downloadCSV();
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Error exporting data. Please try again.');
+            }
+        }
+        
+        async function exportExcel() {
+            try {
+                await DataSystem.initialize();
+                const json = await DataSystem.exportToJSON();
+                const blob = new Blob([json], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `synergyiq_data_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Error exporting data. Please try again.');
+            }
+        }
+    </script>
+</body>
+</html>

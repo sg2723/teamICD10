@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI in Cancer Diagnosis | Student Research Survey</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="logo.png" alt="Team SynergyIQ" height="40" class="me-2">
+                <span class="brand-gradient">Team SynergyIQ</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#why-participate">Why Participate</a></li>
+                    <li class="nav-item"><a class="nav-link" href="methodology.html">Methodology</a></li>
+                    <li class="nav-item"><a class="nav-link" href="results-public.html">Results</a></li>
+                    <li class="nav-item"><a class="nav-link" href="admin.html">Admin Login</a></li>
+                    <li class="nav-item ms-3">
+                        <a class="btn btn-primary-custom" href="consent.html">
+                            Take the Survey <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section d-flex align-items-center">
+        <!-- Animated Particles -->
+        <div class="particles">
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="student-participation"></div>
+        </div>
+
+        <div class="container position-relative">
+            <div class="row align-items-center min-vh-100">
+                <div class="col-lg-6 text-white slide-up">
+                    <div class="live-counter mb-4">
+                        <span class="live-dot"></span>
+                        <span id="participantCount">126</span> students have joined
+                    </div>
+                    
+                    <h1 class="display-3 fw-bold mb-4">
+                        Can AI help diagnose cancer <span style="color: var(--soft-glow);">fairly</span>?
+                    </h1>
+                    
+                    <p class="lead mb-4" style="opacity: 0.9;">
+                        We're studying how students think about trust, fairness, and human oversight in healthcare AI. 
+                        Your perspective will help us understand what matters most to the next generation.
+                    </p>
+                    
+                    <div class="d-flex flex-wrap gap-3 mb-5">
+                        <a href="consent.html" class="btn btn-light text-primary fw-semibold px-4 py-3">
+                            <i class="fas fa-clipboard-list me-2"></i> Take the Survey
+                        </a>
+                        <a href="#about" class="btn btn-outline-light px-4 py-3">
+                            Learn More
+                        </a>
+                    </div>
+                    
+                    <div class="d-flex gap-4 text-white-50">
+                        <div>
+                            <i class="fas fa-clock me-2"></i>3-5 minutes
+                        </div>
+                        <div>
+                            <i class="fas fa-user-secret me-2"></i>Anonymous
+                        </div>
+                        <div>
+                            <i class="fas fa-university me-2"></i>Multi-university
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 text-center">
+                    <div style="position: relative; display: inline-block;">
+                        <!-- Glowing Orb -->
+                        <div class="glowing-orb mb-4">
+                            <div class="orbiting-node" style="top: -20px; left: 50%; transform: translateX(-50%);"></div>
+                            <div class="orbiting-node" style="top: 50%; right: -20px; transform: translateY(-50%);"></div>
+                            <div class="orbiting-node" style="bottom: -20px; left: 50%; transform: translateX(-50%);"></div>
+                            <div class="orbiting-node" style="top: 50%; left: -20px; transform: translateY(-50%);"></div>
+                        </div>
+                        
+                        <!-- Heart + Circuit Icon -->
+                        <svg width="80" height="80" viewBox="0 0 80 80" fill="none" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                            <path d="M40 60 C20 45 15 35 15 28 C15 20 22 15 28 15 C32 15 36 18 40 22 C44 18 48 15 52 15 C58 15 65 20 65 28 C65 35 60 45 40 60Z" 
+                                  fill="white" fill-opacity="0.9"/>
+                            <circle cx="40" cy="30" r="6" fill="#7B4DFF"/>
+                            <circle cx="32" cy="35" r="3" fill="#8BE9FD"/>
+                            <circle cx="48" cy="35" r="3" fill="#8BE9FD"/>
+                            <path d="M40 36 L40 45" stroke="#2EC4D6" stroke-width="2"/>
+                            <path d="M35 42 L40 47 L45 42" stroke="#2EC4D6" stroke-width="2" fill="none"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-5" style="background: var(--light-bg);">
+        <div class="container py-5">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center mb-5">
+                    <h2 class="fw-bold mb-3">About This Research</h2>
+                    <p class="text-muted lead">
+                        We are student researchers exploring how university students perceive AI in cancer diagnosis. 
+                        This study examines trust, ethical concerns, and preferences for human oversight.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card-custom p-4 h-100">
+                        <div class="text-primary mb-3">
+                            <i class="fas fa-shield-alt fa-2x"></i>
+                        </div>
+                        <h5>Privacy First</h5>
+                        <p class="text-muted mb-0">Your responses are completely anonymous. No personal identifying information is collected or stored.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card-custom p-4 h-100">
+                        <div class="text-primary mb-3">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                        <h5>Multi-University</h5>
+                        <p class="text-muted mb-0">Data is collected from students across multiple Canadian universities for broader insights.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card-custom p-4 h-100">
+                        <div class="text-primary mb-3">
+                            <i class="fas fa-balance-scale fa-2x"></i>
+                        </div>
+                        <h5>Ethics Focused</h5>
+                        <p class="text-muted mb-0">We examine fairness, bias, and the role of human oversight in healthcare technology.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Participate -->
+    <section id="why-participate" class="py-5">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <h2 class="fw-bold mb-4">Why Your Voice Matters</h2>
+                    
+                    <div class="mb-4">
+                        <h5 class="fw-semibold"><i class="fas fa-heart text-primary me-2"></i>Shape Healthcare Technology</h5>
+                        <p class="text-muted">Your attitudes help researchers and policymakers understand what conditions make AI acceptable in healthcare.</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5 class="fw-semibold"><i class="fas fa-search text-primary me-2"></i>Advance Fairness Research</h5>
+                        <p class="text-muted">Understand how trust and concerns vary across different backgrounds and experiences.</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5 class="fw-semibold"><i class="fas fa-lightbulb text-primary me-2"></i>Contribute to Real Research</h5>
+                        <p class="text-muted">This isn't a demo – it's actual student-led research that could inform future healthcare policy.</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6">
+                    <div class="card-custom p-4">
+                        <h5 class="fw-semibold mb-4">What You'll Be Asked</h5>
+                        
+                        <div class="d-flex align-items-start mb-3">
+                            <span class="badge-custom me-3">1</span>
+                            <div>
+                                <strong>Background Information</strong>
+                                <p class="text-muted mb-0 small">University, field of study, year, and personal experiences</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-start mb-3">
+                            <span class="badge-custom me-3">2</span>
+                            <div>
+                                <strong>AI Familiarity</strong>
+                                <p class="text-muted mb-0 small">Your knowledge and experience with AI technology</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-start mb-3">
+                            <span class="badge-custom me-3">3</span>
+                            <div>
+                                <strong>Trust & Attitudes</strong>
+                                <p class="text-muted mb-0 small">Your comfort level with AI in cancer diagnosis</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-start mb-3">
+                            <span class="badge-custom me-3">4</span>
+                            <div>
+                                <strong>Ethical Concerns</strong>
+                                <p class="text-muted mb-0 small">Views on bias, transparency, and safeguards</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-start">
+                            <span class="badge-custom me-3">5</span>
+                            <div>
+                                <strong>Policy Preferences</strong>
+                                <p class="text-muted mb-0 small">Your views on regulation and oversight requirements</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Universities Section -->
+    <section class="py-5" style="background: var(--deep-blue);">
+        <div class="container py-4">
+            <div class="text-center text-white mb-4">
+                <h5 class="fw-semibold mb-3">Students From Across Canada</h5>
+            </div>
+            <div class="row justify-content-center g-4">
+                <div class="col-auto">
+                    <div class="text-white text-center p-3">
+                        <i class="fas fa-users fa-2x mb-2" style="opacity: 0.8;"></i>
+                        <p class="mb-0 small">Undergraduate Students</p>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <div class="text-white text-center p-3">
+                        <i class="fas fa-users fa-2x mb-2" style="opacity: 0.8;"></i>
+                        <p class="mb-0 small">Graduate Students</p>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <div class="text-white text-center p-3">
+                        <i class="fas fa-globe-americas fa-2x mb-2" style="opacity: 0.8;"></i>
+                        <p class="mb-0 small">Multiple Disciplines</p>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <div class="text-white text-center p-3">
+                        <i class="fas fa-plus fa-2x mb-2" style="opacity: 0.8;"></i>
+                        <p class="mb-0 small">All Universities Welcome</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-5" style="background: var(--light-bg);">
+        <div class="container py-5 text-center">
+            <h2 class="fw-bold mb-3">Ready to Share Your Views?</h2>
+            <p class="text-muted lead mb-4">Join hundreds of students contributing to important research on AI in healthcare.</p>
+            <a href="consent.html" class="btn btn-primary-custom btn-lg">
+                Start Survey <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+            <p class="mt-4 text-muted small">
+                <i class="fas fa-lock me-1"></i> Your data is anonymous and secure
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer-custom">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <h6 class="text-white fw-semibold mb-3">Team SynergyIQ</h6>
+                    <p class="small text-white-50 mb-0">
+                        Student-led research exploring attitudes toward AI in cancer diagnosis.
+                        Part of undergraduate research project.
+                    </p>
+                </div>
+                <div class="col-lg-6">
+                    <h6 class="text-white fw-semibold mb-3">Quick Links</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li><a href="consent.html">Take the Survey</a></li>
+                        <li><a href="results-public.html">View Results</a></li>
+                        <li><a href="methodology.html">Methodology</a></li>
+                        <li><a href="admin.html">Research Team</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-6">
+                    <h6 class="text-white fw-semibold mb-3">About</h6>
+                    <p class="small text-white-50 mb-0">
+                        Student-led research exploring attitudes toward AI in cancer diagnosis.
+                        Part of undergraduate research project.
+                    </p>
+                </div>
+            </div>
+            <hr style="border-color: rgba(255,255,255,0.2);">
+            <div class="text-center">
+                <p class="small text-white-50 mb-0">
+                    © 2026 Student Research Project. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Animate participant counter
+        function animateCounter() {
+            const counter = document.getElementById('participantCount');
+            const target = 126;
+            let current = 0;
+            const duration = 2000;
+            const increment = target / (duration / 16);
+            
+            const update = () => {
+                current += increment;
+                if (current < target) {
+                    counter.textContent = Math.floor(current);
+                    requestAnimationFrame(update);
+                } else {
+                    counter.textContent = target;
+                }
+            };
+            update();
+        }
+        
+        // Run on page load
+        document.addEventListener('DOMContentLoaded', animateCounter);
+    </script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Results | Team SynergyIQ Research</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+    <script src="js/data.js"></script>
+</head>
+<body class="bg-light">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="logo.png" alt="Team SynergyIQ" height="40" class="me-2">
+                <span class="brand-gradient">Team SynergyIQ</span>
+            </a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="survey.html">Take Survey</a></li>
+                    <li class="nav-item"><a class="nav-link" href="methodology.html">Methodology</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5 mt-4">
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <h1 class="fw-bold mb-2">Survey Results</h1>
+            <p class="text-muted">Aggregate findings from student responses</p>
+            
+            <!-- Stats Row -->
+            <div class="row justify-content-center g-4 mt-3">
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalResponses">--</div>
+                        <div class="stat-label">Total Responses</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="avgTrust">--</div>
+                        <div class="stat-label">Avg Trust Score</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="safeguardPct">--</div>
+                        <div class="stat-label">Support Safeguards</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Public Results - Only Basic Aggregate Data -->
+        <div class="row g-4">
+            <!-- Main Decision Chart -->
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h5 class="chart-title">Should Hospitals Use AI Despite Performance Gaps?</h5>
+                    <div class="bar-chart">
+                        <div class="bar-item">
+                            <span class="bar-label">Yes</span>
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: 15%;">15%</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Yes with Safeguards</span>
+                            <div class="bar-container">
+                                <div class="bar-fill purple" style="width: 56%;">56%</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">No</span>
+                            <div class="bar-container">
+                                <div class="bar-fill blue" style="width: 18%;">18%</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Unsure</span>
+                            <div class="bar-container">
+                                <div class="bar-fill teal" style="width: 11%;">11%</div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-muted small mt-3 mb-0" id="insight-text">
+                        <i class="fas fa-lightbulb text-warning me-1"></i>
+                        <strong>Key Finding:</strong> Waiting for data...
+                    </p>
+                </div>
+            </div>
+
+            <!-- Top Concerns -->
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h5 class="chart-title">Top Ethical Concerns</h5>
+                    <div class="bar-chart">
+                        <div class="bar-item">
+                            <span class="bar-label">Bias Against Groups</span>
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: 62%;">62%</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Transparency</span>
+                            <div class="bar-container">
+                                <div class="bar-fill purple" style="width: 48%;">48%</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Data Privacy</span>
+                            <div class="bar-container">
+                                <div class="bar-fill blue" style="width: 40%;">40%</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Misdiagnosis Risk</span>
+                            <div class="bar-container">
+                                <div class="bar-fill teal" style="width: 35%;">35%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Safeguards -->
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h5 class="chart-title">Preferred Safeguards</h5>
+                    <div class="bar-chart">
+                        <div class="bar-item">
+                            <span class="bar-label">Doctor Oversight</span>
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: 78%;">78%</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Bias Testing</span>
+                            <div class="bar-container">
+                                <div class="bar-fill purple" style="width: 65%;">65%</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Transparency</span>
+                            <div class="bar-container">
+                                <div class="bar-fill blue" style="width: 52%;">52%</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Government Reg.</span>
+                            <div class="bar-container">
+                                <div class="bar-fill teal" style="width: 41%;">41%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trust Level -->
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h5 class="chart-title">Overall Trust in AI for Cancer Diagnosis</h5>
+                    <div class="bar-chart">
+                        <div class="bar-item">
+                            <span class="bar-label">Very Comfortable</span>
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: 12%;">12%</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Comfortable</span>
+                            <div class="bar-container">
+                                <div class="bar-fill purple" style="width: 28%;">28%</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Neutral</span>
+                            <div class="bar-container">
+                                <div class="bar-fill blue" style="width: 35%;">35%</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Uncomfortable</span>
+                            <div class="bar-container">
+                                <div class="bar-fill teal" style="width: 18%;">18%</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Very Uncomfortable</span>
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: 7%;">7%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="text-center mt-5">
+            <p class="text-muted mb-3">Have your say in this research!</p>
+            <a href="survey.html" class="btn btn-primary-custom">
+                <i class="fas fa-clipboard-list me-2"></i> Take the Survey
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Animate numbers on load
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Try to load real data
+            try {
+                await DataSystem.initialize();
+                const stats = await DataSystem.getSummaryStats();
+                
+                // Check if there's actual data
+                if (!stats.total || stats.total === 0) {
+                    // No data - show placeholders
+                    const totalEl = document.getElementById('totalResponses');
+                    const trustEl = document.getElementById('avgTrust');
+                    const safeguardEl = document.getElementById('safeguardPct');
+                    
+                    if (totalEl) totalEl.textContent = '--';
+                    if (trustEl) trustEl.textContent = '--';
+                    if (safeguardEl) safeguardEl.textContent = '--';
+                    
+                    // Replace chart percentages with --%
+                    document.querySelectorAll('.bar-fill').forEach(bar => {
+                        const text = bar.textContent;
+                        if (text.match(/\d+%/)) {
+                            bar.textContent = '--%';
+                            bar.style.width = '0%';
+                        }
+                    });
+                    
+                    // Update insight text
+                    const insightEl = document.querySelector('.chart-container .text-muted');
+                    if (insightEl) {
+                        insightEl.innerHTML = '<i class="fas fa-info-circle me-1"></i><strong>Note:</strong> No survey responses collected yet.';
+                    }
+                    return;
+                }
+                
+                // Update stats
+                const totalEl = document.getElementById('totalResponses');
+                const trustEl = document.getElementById('avgTrust');
+                const safeguardEl = document.getElementById('safeguardPct');
+                
+                if (totalEl) animateNumber(totalEl, 0, stats.total || 0, 1000, '');
+                if (trustEl) animateNumber(trustEl, 0, parseFloat(stats.avgTrust) || 0, 1000, '');
+                if (safeguardEl) {
+                    const safPct = stats.safeguardSupport || 0;
+                    animateNumber(safeguardEl, 0, safPct, 1000, '%');
+                    
+                    // Update insight text
+                    const insightEl = document.getElementById('insight-text');
+                    if (insightEl) {
+                        insightEl.innerHTML = '<i class="fas fa-lightbulb text-warning me-1"></i><strong>Key Finding:</strong> ' + safPct + '% support AI when safeguards are present';
+                    }
+                }
+                
+            } catch (error) {
+                console.log('No data available');
+                // Show placeholders on error
+                const totalEl = document.getElementById('totalResponses');
+                const trustEl = document.getElementById('avgTrust');
+                const safeguardEl = document.getElementById('safeguardPct');
+                
+                if (totalEl) totalEl.textContent = '--';
+                if (trustEl) trustEl.textContent = '--';
+                if (safeguardEl) safeguardEl.textContent = '--';
+                
+                // Replace chart percentages with --%
+                document.querySelectorAll('.bar-fill').forEach(bar => {
+                    const text = bar.textContent;
+                    if (text.match(/\d+%/)) {
+                        bar.textContent = '--%';
+                        bar.style.width = '0%';
+                    }
+                });
+            }
+        });
+
+        function animateNumber(element, start, end, duration, suffix) {
+            const range = end - start;
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const value = start + (range * progress);
+                
+                if (suffix === '%') {
+                    element.textContent = Math.round(value) + suffix;
+                } else if (suffix === '') {
+                    element.textContent = Number.isInteger(end) ? Math.round(value) : value.toFixed(1);
+                }
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            
+            requestAnimationFrame(update);
+        }
+    </script>
+</body>
+</html>

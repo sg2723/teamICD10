@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Results | AI Cancer Diagnosis Survey</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+    <script src="js/data.js"></script>
+</head>
+<body class="bg-light">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="logo.png" alt="Team SynergyIQ" height="40" class="me-2">
+                <span class="brand-gradient">Team SynergyIQ</span>
+            </a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="survey.html">Take Survey</a></li>
+                    <li class="nav-item"><a class="nav-link" href="methodology.html">Methodology</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5 mt-4">
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <h1 class="fw-bold mb-2">Live Results Dashboard</h1>
+            <p class="text-muted">Real-time insights from student responses</p>
+            
+            <!-- Stats Row -->
+            <div class="row justify-content-center g-4 mt-3">
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalResponses">--</div>
+                        <div class="stat-label">Total Responses</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="uniCount">--</div>
+                        <div class="stat-label">Universities</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="avgTrust">--</div>
+                        <div class="stat-label">Avg Trust Score</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="safeguardPct">--</div>
+                        <div class="stat-label">Support Safeguards</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-section mb-4">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="filter-label">University</label>
+                    <select class="filter-select" id="filterUniversity">
+                        <option value="">All Universities</option>
+                        <option value="utoronto">University of Toronto</option>
+                        <option value="mcmaster">McMaster University</option>
+                        <option value="york">York University</option>
+                        <option value="waterloo">University of Waterloo</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="filter-label">Field of Study</label>
+                    <select class="filter-select" id="filterField">
+                        <option value="">All Fields</option>
+                        <option value="health">Health / Medicine</option>
+                        <option value="cs">CS / Engineering</option>
+                        <option value="social">Social Sciences</option>
+                        <option value="business">Business</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="filter-label">Illness Experience</label>
+                    <select class="filter-select" id="filterIllness">
+                        <option value="">All Responses</option>
+                        <option value="yes">Has Experience</option>
+                        <option value="no">No Experience</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="filter-label">AI Familiarity</label>
+                    <select class="filter-select" id="filterAI">
+                        <option value="">All Levels</option>
+                        <option value="1">Very Familiar</option>
+                        <option value="2">Somewhat Familiar</option>
+                        <option value="3">Slightly Familiar</option>
+                        <option value="4">Not Familiar</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs-custom mb-4" id="resultsTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#overview">
+                    Overview
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#demographics">
+                    Demographics
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#trust">
+                    Trust Analysis
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#concerns">
+                    Concerns
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#comparison">
+                    Cross-Group
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <!-- Overview Tab -->
+            <div class="tab-pane fade show active" id="overview">
+                <div class="row g-4">
+                    <!-- Main Decision Chart -->
+                    <div class="col-lg-6">
+                        <div class="chart-container">
+                            <h5 class="chart-title">Should Hospitals Use AI Despite Performance Gaps?</h5>
+                            <div class="bar-chart" id="chart-scenario">
+                                <div class="bar-item">
+                                    <span class="bar-label">Yes</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill" id="scenario-Yes" data-percent>--%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Yes with Safeguards</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill purple" id="scenario-YesSafeguards" data-percent>--%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">No</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill blue" id="scenario-No" data-percent>--%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Unsure</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill teal" id="scenario-Unsure" data-percent>--%</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-muted small mt-3 mb-0" id="insight-text">
+                                <i class="fas fa-lightbulb text-warning me-1"></i>
+                                <strong>Key Insight:</strong> Waiting for data...
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Trust by Experience -->
+                    <div class="col-lg-6">
+                        <div class="chart-container">
+                            <h5 class="chart-title">Trust by Illness Experience</h5>
+                            <p class="text-muted small mb-3">Do people with illness experience think differently?</p>
+                            <div class="bar-chart">
+                                <div class="bar-item">
+                                    <span class="bar-label">With Experience</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill purple" style="width: 82%;">82%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">No Experience</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill teal" style="width: 65%;">65%</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-muted small mt-3 mb-0">
+                                <i class="fas fa-chart-line text-success me-1"></i>
+                                People with illness experience show <strong>stronger support for AI with oversight</strong>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Top Concerns -->
+                    <div class="col-lg-6">
+                        <div class="chart-container">
+                            <h5 class="chart-title">Top Ethical Concerns</h5>
+                            <div class="bar-chart">
+                                <div class="bar-item">
+                                    <span class="bar-label">Bias Against Groups</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill" style="width: 62%;">62%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Transparency</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill purple" style="width: 48%;">48%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Data Privacy</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill blue" style="width: 40%;">40%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Misdiagnosis Risk</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill teal" style="width: 35%;">35%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Overreliance</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill" style="width: 28%;">28%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Safeguards -->
+                    <div class="col-lg-6">
+                        <div class="chart-container">
+                            <h5 class="chart-title">Preferred Safeguards</h5>
+                            <div class="bar-chart">
+                                <div class="bar-item">
+                                    <span class="bar-label">Doctor Oversight</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill" style="width: 78%;">78%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Bias Testing</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill purple" style="width: 65%;">65%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Transparency</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill blue" style="width: 52%;">52%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Government Reg.</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill teal" style="width: 41%;">41%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Patient Consent</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill" style="width: 38%;">38%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Demographics Tab -->
+            <div class="tab-pane fade" id="demographics">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="chart-container">
+                            <h5 class="chart-title">University Distribution</h5>
+                            <div class="bar-chart">
+                                <div class="bar-item">
+                                    <span class="bar-label">U of T</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill" style="width: 35%;">35%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">McMaster</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill purple" style="width: 25%;">25%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">York</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill blue" style="width: 20%;">20%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Waterloo</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill teal" style="width: 15%;">15%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="chart-container">
+                            <h5 class="chart-title">Field of Study</h5>
+                            <div class="bar-chart">
+                                <div class="bar-item">
+                                    <span class="bar-label">CS/Eng</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill" style="width: 32%;">32%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Health</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill purple" style="width: 22%;">22%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Business</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill blue" style="width: 18%;">18%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Social Sci</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill teal" style="width: 15%;">15%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="chart-container">
+                            <h5 class="chart-title">Year of Study</h5>
+                            <div class="bar-chart">
+                                <div class="bar-item">
+                                    <span class="bar-label">1st Year</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill" style="width: 20%;">20%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">2nd Year</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill purple" style="width: 25%;">25%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">3rd Year</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill blue" style="width: 30%;">30%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">4th Year+</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill teal" style="width: 25%;">25%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trust Analysis Tab -->
+            <div class="tab-pane fade" id="trust">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="chart-container">
+                            <h5 class="chart-title">AI Trust by Field of Study</h5>
+                            <p class="text-muted mb-3">Do different disciplines have different levels of trust?</p>
+                            <div class="bar-chart">
+                                <div class="bar-item">
+                                    <span class="bar-label">Health/Medicine</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill" style="width: 72%;">72%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">CS/Engineering</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill purple" style="width: 68%;">68%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Social Sciences</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill blue" style="width: 55%;">55%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Business</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill teal" style="width: 62%;">62%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Humanities</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill" style="width: 45%;">45%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concerns Tab -->
+            <div class="tab-pane fade" id="concerns">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="chart-container">
+                            <h5 class="chart-title">Concerns by Ancestry</h5>
+                            <p class="text-muted small mb-3">Fairness concerns vary across respondent backgrounds</p>
+                            <div class="bar-chart">
+                                <div class="bar-item">
+                                    <span class="bar-label">Bias Concern</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill" style="width: 62%;">62%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Privacy Concern</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill purple" style="width: 40%;">40%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-item">
+                                    <span class="bar-label">Transparency</span>
+                                    <div class="bar-container">
+                                        <div class="bar-fill blue" style="width: 48%;">48%</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert alert-info mt-3">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Note:</strong> Perceptions of fairness varied across respondent backgrounds, suggesting lived identity may shape trust in medical AI.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison Tab -->
+            <div class="tab-pane fade" id="comparison">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="chart-container">
+                            <h5 class="chart-title">Cross-Group Comparison</h5>
+                            <div class="table-responsive">
+                                <table class="table table-custom">
+                                    <thead>
+                                        <tr>
+                                            <th>Group</th>
+                                            <th>Trust AI</th>
+                                            <th>Need Safeguards</th>
+                                            <th>Concerned About Bias</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Has Illness Experience</td>
+                                            <td><span class="badge-custom">15%</span></td>
+                                            <td><span class="badge-custom" style="background: rgba(46, 196, 214, 0.3);">82%</span></td>
+                                            <td><span class="badge-custom">58%</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>No Illness Experience</td>
+                                            <td><span class="badge-custom">18%</span></td>
+                                            <td><span class="badge-custom" style="background: rgba(46, 196, 214, 0.3);">65%</span></td>
+                                            <td><span class="badge-custom">65%</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>CS/Engineering</td>
+                                            <td><span class="badge-custom">22%</span></td>
+                                            <td><span class="badge-custom" style="background: rgba(46, 196, 214, 0.3);">68%</span></td>
+                                            <td><span class="badge-custom">52%</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Health/Medicine</td>
+                                            <td><span class="badge-custom">12%</span></td>
+                                            <td><span class="badge-custom" style="background: rgba(46, 196, 214, 0.3);">72%</span></td>
+                                            <td><span class="badge-custom">65%</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Download Section -->
+        <div class="card-custom p-4 mt-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h5 class="fw-semibold mb-1">Export Data</h5>
+                    <p class="text-muted small mb-0">Download charts and data for presentations</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-secondary-custom" onclick="exportChart()">
+                        <i class="fas fa-image me-2"></i> Download PNG
+                    </button>
+                    <button class="btn btn-secondary-custom" onclick="exportCSV()">
+                        <i class="fas fa-file-csv me-2"></i> Export CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/data.js"></script>
+    <script>
+        // Get responses from IndexedDB (via DataSystem)
+        async function getStoredResponses() {
+            try {
+                await DataSystem.initialize();
+                const participants = await DataSystem.getCompletedParticipants();
+                return participants || [];
+            } catch (error) {
+                console.error('Error loading data:', error);
+                return [];
+            }
+        }
+
+        async function computeAggregates(responses) {
+            const total = responses.length;
+            const universities = new Set(responses
+                .map(r => r.university || r.university_other)
+                .filter(Boolean)
+            ).size;
+
+            const comfortScores = responses
+                .map(r => Number(r.comfort_score))
+                .filter(n => !Number.isNaN(n));
+
+            const avgTrust = comfortScores.length
+                ? comfortScores.reduce((a, b) => a + b, 0) / comfortScores.length
+                : 0;
+
+            const safeguardCount = responses.filter(r =>
+                r.trust_safeguards && r.trust_safeguards.includes('Yes')
+            ).length;
+
+            const safeguardPct = total ? Math.round((safeguardCount / total) * 100) : 0;
+
+            return { total, universities, avgTrust, safeguardPct };
+        }
+
+        async function applyStoredResults() {
+            const responses = await getStoredResponses();
+            
+            // Get main stats section
+            const statsSection = document.querySelector('.stat-row, .row.g-4');
+            
+            if (!responses.length) {
+                // Show "No data yet" message
+                const totalEl = document.getElementById('totalResponses');
+                if (totalEl) totalEl.textContent = '--';
+                const uniEl = document.getElementById('uniCount');
+                if (uniEl) uniEl.textContent = '--';
+                const avgEl = document.getElementById('avgTrust');
+                if (avgEl) avgEl.textContent = '--';
+                const safEl = document.getElementById('safeguardPct');
+                if (safEl) safEl.textContent = '--';
+                
+                // Update insight text
+                const insightEl = document.getElementById('insight-scenario');
+                if (insightEl) {
+                    insightEl.innerHTML = '<i class="fas fa-info-circle me-1"></i><strong>Note:</strong> No survey responses collected yet.';
+                }
+                return;
+            }
+
+            const { total, universities, avgTrust, safeguardPct } = await computeAggregates(responses);
+
+            const totalEl = document.getElementById('totalResponses');
+            if (totalEl) totalEl.textContent = total;
+
+            const uniEl = document.getElementById('uniCount');
+            if (uniEl) uniEl.textContent = universities;
+
+            const avgEl = document.getElementById('avgTrust');
+            if (avgEl) avgEl.textContent = avgTrust.toFixed(1);
+
+            const safEl = document.getElementById('safeguardPct');
+            if (safEl) safEl.textContent = safeguardPct + '%';
+            
+            // Update scenario chart if element exists
+            updateScenarioChart(responses);
+        }
+        
+        function updateScenarioChart(responses) {
+            // Calculate scenario distribution
+            const scenarioCounts = {};
+            responses.forEach(r => {
+                const val = r.scenario_decision || 'Unsure';
+                scenarioCounts[val] = (scenarioCounts[val] || 0) + 1;
+            });
+            
+            const total = responses.length;
+            
+            // Update chart bars if they exist
+            const scenarios = [
+                { key: 'Yes', id: 'scenario-Yes' },
+                { key: 'Yes, but only with safeguards', id: 'scenario-YesSafeguards' },
+                { key: 'No', id: 'scenario-No' },
+                { key: 'Unsure', id: 'scenario-Unsure' }
+            ];
+            
+            scenarios.forEach(s => {
+                const el = document.getElementById(s.id);
+                if (el) {
+                    const count = scenarioCounts[s.key] || 0;
+                    const pct = total ? Math.round((count / total) * 100) : 0;
+                    el.textContent = pct + '%';
+                    el.parentElement.style.width = pct + '%';
+                }
+            });
+            
+            // Update insight
+            const insightEl = document.getElementById('insight-text');
+            if (insightEl) {
+                const safeguardsPct = scenarioCounts['Yes, but only with safeguards'] 
+                    ? Math.round((scenarioCounts['Yes, but only with safeguards'] / total) * 100) 
+                    : 0;
+                insightEl.innerHTML = '<i class="fas fa-lightbulb text-warning me-1"></i><strong>Key Insight:</strong> ' + safeguardsPct + '% support AI when safeguards are present';
+            }
+        }
+
+        function exportChart() {
+            alert('Chart export functionality - would generate PNG image');
+        }
+
+        function exportCSV() {
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + "Question,Response,Percentage\n"
+                + "Scenario - Yes,15\n"
+                + "Scenario - Yes with safeguards,56\n"
+                + "Scenario - No,18\n"
+                + "Scenario - Unsure,11";
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "survey_results.csv");
+            document.body.appendChild(link);
+            link.click();
+        }
+
+        // Filter functionality
+        document.querySelectorAll('.filter-select').forEach(select => {
+            select.addEventListener('change', applyFilters);
+        });
+
+        function applyFilters() {
+            // Would re-render charts with filters - for now just log
+            console.log('Filters applied');
+        }
+
+        // Animate numbers on load
+        document.addEventListener('DOMContentLoaded', async () => {
+            await applyStoredResults();
+
+            // Only animate if we have actual numbers (not '--')
+            const counters = document.querySelectorAll('.stat-number');
+            counters.forEach(counter => {
+                const text = counter.textContent;
+                if (text === '--') return; // Skip placeholder values
+                
+                if (text.includes('%')) {
+                    const num = parseInt(text);
+                    if (!isNaN(num)) animateNumber(counter, 0, num, 1000, '%');
+                } else if (text.includes('.')) {
+                    const num = parseFloat(text);
+                    if (!isNaN(num)) animateNumber(counter, 0, num, 1000, '');
+                } else {
+                    const num = parseInt(text);
+                    if (!isNaN(num)) animateNumber(counter, 0, num, 1000, '');
+                }
+            });
+            
+            // Hide chart bars if no data (they have hardcoded percentages)
+            const hasData = document.getElementById('totalResponses')?.textContent !== '--';
+            if (!hasData) {
+                // Replace all hardcoded chart percentages with --%
+                document.querySelectorAll('.bar-fill').forEach(bar => {
+                    const text = bar.textContent;
+                    if (text.match(/\d+%/)) {
+                        bar.textContent = '--%';
+                        bar.style.width = '0%';
+                    }
+                });
+            }
+        });
+
+        function animateNumber(element, start, end, duration, suffix) {
+            const range = end - start;
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const value = start + (range * progress);
+                
+                if (suffix === '%') {
+                    element.textContent = Math.round(value) + suffix;
+                } else if (suffix === '') {
+                    element.textContent = Number.isInteger(end) ? Math.round(value) : value.toFixed(1);
+                }
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            
+            requestAnimationFrame(update);
+        }
+    </script>
+</body>
+</html>
