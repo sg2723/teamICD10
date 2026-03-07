@@ -364,44 +364,124 @@
             
             // Load real data
             await loadDashboardData();
+
+            // React to filters changing
+            if (!window.__adminFiltersSetup) {
+                const filterSelectors = [
+                    'filterUniversity',
+                    'filterField',
+                    'filterIllness',
+                    'filterAI',
+                    'filterGender',
+                    'filterStatus'
+                ];
+                filterSelectors.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.addEventListener('change', () => loadDashboardData());
+                });
+                window.__adminFiltersSetup = true;
+            }
         }
         
+        function getActiveFilters() {
+            return {
+                university: document.getElementById('filterUniversity')?.value || '',
+                field: document.getElementById('filterField')?.value || '',
+                illness: document.getElementById('filterIllness')?.value || '',
+                ai: document.getElementById('filterAI')?.value || '',
+                gender: document.getElementById('filterGender')?.value || '',
+                status: document.getElementById('filterStatus')?.value || ''
+            };
+        }
+
+        function applyFilters(participants, filters) {
+            if (!Array.isArray(participants)) return [];
+            const fieldKeywords = {
+                health: ['health'],
+                cs: ['computer', 'engineering'],
+                social: ['social'],
+                business: ['business', 'economics'],
+                humanities: ['humanities'],
+                other: ['other', 'natural']
+            };
+
+            return participants.filter(p => {
+                if (filters.university) {
+                    if ((p.university || '').toLowerCase() !== filters.university.toLowerCase()) return false;
+                }
+                if (filters.illness) {
+                    if ((p.illness_experience || '').toLowerCase() !== filters.illness.toLowerCase()) return false;
+                }
+                if (filters.ai) {
+                    if ((p.ai_familiarity || '').toString().toLowerCase() !== filters.ai.toLowerCase()) return false;
+                }
+                if (filters.gender) {
+                    if ((p.gender || '').toLowerCase() !== filters.gender.toLowerCase()) return false;
+                }
+                if (filters.field) {
+                    const field = (p.field_of_study || p.field_other || '').toLowerCase();
+                    const keywords = fieldKeywords[filters.field] || [filters.field];
+                    const matches = keywords.some(k => field.includes(k));
+                    if (!matches) return false;
+                }
+                if (filters.status) {
+                    const isComplete = DataSystem.isRecordCompleted(p);
+                    if (filters.status === 'complete' && !isComplete) return false;
+                    if (filters.status === 'incomplete' && isComplete) return false;
+                }
+                return true;
+            });
+        }
+
         async function loadDashboardData() {
             try {
                 await DataSystem.initialize();
                 console.log('[Admin] DataSystem initialized');
-            const statusEl = document.getElementById('dataStatus');
-            if (statusEl) {
-                statusEl.style.display = 'block';
-                statusEl.className = 'alert alert-success';
-                statusEl.innerHTML = '<strong>Data status:</strong> Data system initialized.';
-            }
-                const stats = await DataSystem.getSummaryStats();
+                const statusEl = document.getElementById('dataStatus');
+                if (statusEl) {
+                    statusEl.style.display = 'block';
+                    statusEl.className = 'alert alert-success';
+                    statusEl.innerHTML = '<strong>Data status:</strong> Data system initialized.';
+                }
+
                 const allParticipants = await DataSystem.getAllParticipants();
-                const allCount = Array.isArray(allParticipants) ? allParticipants.length : 0;
-                console.log('[Admin] participants total:', allCount, 'completed:', stats.totalCompleted);
+                const filters = getActiveFilters();
+                const participants = applyFilters(allParticipants, filters);
+                const completedParticipants = participants.filter(DataSystem.isRecordCompleted);
 
-                // If completed count is missing, use fallback and ensure table shows something.
-                const completedCount = stats.totalCompleted || 0;
-                const hasCompleted = completedCount > 0;
+                const totalFiltered = participants.length;
+                const completedCount = completedParticipants.length;
+                const completionRate = totalFiltered > 0 ? Math.round((completedCount / totalFiltered) * 100) : 0;
 
-                document.getElementById('totalResponses').textContent = completedCount || '--';
-                document.getElementById('completeRate').textContent = hasCompleted ? `${stats.completionRate}%` : '--';
-                document.getElementById('avgTime').textContent = hasCompleted ? `${stats.avgDurationSeconds}s` : '--';
-                document.getElementById('todayCount').textContent = hasCompleted ? stats.todayCount || 0 : '--';
+                // Compute average duration for completed (ms -> seconds)
+                const durations = completedParticipants
+                    .map(p => Number(p.duration))
+                    .filter(n => !Number.isNaN(n) && n > 0);
+                const avgDuration = durations.length > 0
+                    ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length / 1000)
+                    : 0;
+
+                const today = new Date().toISOString().split('T')[0];
+                const todayCount = completedParticipants.filter(p => p.created_at && p.created_at.startsWith(today)).length;
+
+                document.getElementById('totalResponses').textContent = totalFiltered || '--';
+                document.getElementById('completeRate').textContent = totalFiltered ? `${completionRate}%` : '--';
+                document.getElementById('avgTime').textContent = totalFiltered ? `${avgDuration}s` : '--';
+                document.getElementById('todayCount').textContent = totalFiltered ? todayCount : '--';
 
                 const tableInfo = document.getElementById('tableInfo');
                 if (tableInfo) {
-                    if (hasCompleted) {
-                        tableInfo.textContent = `Showing ${completedCount} completed responses (stored: ${allCount} total).`;
+                    if (totalFiltered === 0) {
+                        tableInfo.textContent = 'No responses match the current filters.';
+                    } else if (filters.university || filters.field || filters.illness || filters.ai || filters.gender || filters.status) {
+                        tableInfo.textContent = `Showing ${totalFiltered} responses (filtered from ${allParticipants.length} total).`;
                     } else {
-                        tableInfo.textContent = `No completed responses yet (stored: ${allCount} total). Showing all stored responses below.`;
+                        tableInfo.textContent = `Showing ${totalFiltered} responses (all stored participants).`;
                     }
                 }
 
-                // If we have no completed responses, still show the table (with all stored rows).
-                await updateAdminCharts();
-                await loadRawDataTable();
+                await updateAdminCharts(completedParticipants.length > 0 ? completedParticipants : participants);
+                await loadRawDataTable(participants);
 
                 // Refresh periodically so new submissions appear without reload
                 if (!window.__adminRefreshInterval) {
@@ -441,7 +521,10 @@
             const mapping = {};
             for (const [key, stats] of Object.entries(distribution || {})) {
                 const label = labelMap[key] || key;
-                mapping[label] = stats.percentage || 0;
+                mapping[label] = {
+                    percentage: stats.percentage || 0,
+                    count: stats.count || 0
+                };
             }
             return mapping;
         }
@@ -454,16 +537,23 @@
                 const fillEl = item.querySelector('.bar-fill');
                 if (!labelEl || !fillEl) return;
                 const label = labelEl.textContent.trim();
-                const value = mapping[label] ?? 0;
+                const entry = mapping[label] || { percentage: 0, count: 0 };
+                const value = entry.percentage;
+                const count = entry.count;
                 fillEl.style.width = value + '%';
                 fillEl.textContent = value + '%';
+                if (count !== undefined && count !== null) {
+                    fillEl.title = `${count} responses (${value}%)`;
+                }
             });
         }
 
-        async function updateAdminCharts() {
-            let participants = await DataSystem.getCompletedParticipants();
-            if (!participants || participants.length === 0) {
-                participants = await DataSystem.getAllParticipants();
+        async function updateAdminCharts(participants = null) {
+            if (!participants) {
+                participants = await DataSystem.getCompletedParticipants();
+                if (!participants || participants.length === 0) {
+                    participants = await DataSystem.getAllParticipants();
+                }
             }
 
             const total = participants.length;
@@ -498,32 +588,39 @@
             updateBarChart(trustChart, biasMap);
         }
 
-        async function loadRawDataTable() {
+        async function loadRawDataTable(participants = null) {
             try {
-                const data = await DataSystem.getRawDataTable(100);
+                const data = Array.isArray(participants) && participants.length > 0
+                    ? participants.slice(0, 100)
+                    : await DataSystem.getAllParticipants();
+
                 const tbody = document.getElementById('responseTable');
 
-                if (data.length === 0) {
+                if (!data || data.length === 0) {
                     tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted">No data yet</td></tr>';
                     const tableInfo = document.getElementById('tableInfo');
                     if (tableInfo) tableInfo.textContent = 'No responses yet.';
                     return;
                 }
 
-                tbody.innerHTML = data.map(p => `
+                tbody.innerHTML = data.map(p => {
+                    const completed = DataSystem.isRecordCompleted(p) ? 'Complete' : 'Incomplete';
+                    return `
                     <tr>
                         <td>${p.id}</td>
-                        <td>${p.date}</td>
-                        <td>${p.university}</td>
-                        <td>${p.field}</td>
-                        <td>${p.illness}</td>
-                        <td>${p.ai_familiar}</td>
-                        <td>${p.comfort}</td>
-                        <td>${p.safeguards}</td>
-                        <td><span class="badge ${p.completed === 'Complete' ? 'bg-success' : 'bg-warning'}">${p.completed}</span></td>
+                        <td>${p.created_at ? p.created_at.split('T')[0] : ''}</td>
+                        <td>${p.university || p.university_other || ''}</td>
+                        <td>${p.field_of_study || p.field_other || ''}</td>
+                        <td>${p.illness_experience || ''}</td>
+                        <td>${p.ai_familiarity || ''}</td>
+                        <td>${p.comfort_score || ''}</td>
+                        <td>${p.trust_ai || ''}</td>
+                        <td>${p.trust_safeguards || ''}</td>
+                        <td><span class="badge ${completed === 'Complete' ? 'bg-success' : 'bg-warning'}">${completed}</span></td>
                         <td><button class="btn btn-sm btn-outline-danger" onclick="deleteParticipantRow(${p.id})"><i class="fas fa-trash"></i> Delete</button></td>
                     </tr>
-                `).join('');
+                    `;
+                }).join('');
 
                 const tableInfo = document.getElementById('tableInfo');
                 if (tableInfo) tableInfo.textContent = `Showing ${data.length} responses (latest ${data.length})`;
@@ -536,7 +633,8 @@
             if (!confirm('Delete this response and all associated answers? This cannot be undone.')) return;
             try {
                 await DataSystem.initialize();
-                await DataSystem.deleteParticipantData(id);
+                const numericId = Number(id);
+                await DataSystem.deleteParticipantData(numericId);
                 await loadDashboardData();
             } catch (error) {
                 console.error('Error deleting participant:', error);
@@ -552,7 +650,15 @@
         async function exportCSV() {
             try {
                 await DataSystem.initialize();
-                await DataSystem.downloadCSV();
+                const csv = await DataSystem.exportToCSV();
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `synergyiq_survey_data_${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
             } catch (error) {
                 console.error('Export error:', error);
                 alert('Error exporting data. Please try again.');
@@ -562,12 +668,12 @@
         async function exportExcel() {
             try {
                 await DataSystem.initialize();
-                const json = await DataSystem.exportToJSON();
-                const blob = new Blob([json], { type: 'application/json' });
+                const csv = await DataSystem.exportToCSV();
+                const blob = new Blob([csv], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = url;
-                link.download = `synergyiq_data_${new Date().toISOString().split('T')[0]}.json`;
+                link.download = `synergyiq_survey_data_${new Date().toISOString().split('T')[0]}.xlsx`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
