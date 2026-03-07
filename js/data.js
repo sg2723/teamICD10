@@ -473,12 +473,18 @@ async function getRawDataTable(limit = 100) {
 // Clear all data (for testing)
 async function clearAllData() {
     const stores = ['participants', 'responses', 'ancestry', 'concerns', 'safeguards'];
-    
-    for (const storeName of stores) {
-        const transaction = db.transaction([storeName], 'readwrite');
-        const store = transaction.objectStore(storeName);
-        store.clear();
-    }
+
+    const promises = stores.map(storeName => {
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([storeName], 'readwrite');
+            transaction.oncomplete = () => resolve(true);
+            transaction.onerror = () => reject(transaction.error);
+            const store = transaction.objectStore(storeName);
+            store.clear();
+        });
+    });
+
+    return Promise.all(promises);
 }
 
 // Delete a single participant record
