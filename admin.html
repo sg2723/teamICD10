@@ -711,12 +711,19 @@
                     statusEl.innerHTML = `<strong>Data status:</strong> Error loading data (<code>${error?.message || error}</code>).`;
                 }
 
-                // Show placeholders on error
-                document.getElementById('totalResponses').textContent = '--';
-                document.getElementById('completeRate').textContent = '--';
-                document.getElementById('avgTime').textContent = '--';
-                document.getElementById('todayCount').textContent = '--';
-                
+                // Show placeholders on error (guard against missing elements)
+                const totalEl = document.getElementById('totalResponses');
+                if (totalEl) totalEl.textContent = '--';
+
+                const completeEl = document.getElementById('completeRate');
+                if (completeEl) completeEl.textContent = '--';
+
+                const avgTimeEl = document.getElementById('avgTime');
+                if (avgTimeEl) avgTimeEl.textContent = '--';
+
+                const todayEl = document.getElementById('todayCount');
+                if (todayEl) todayEl.textContent = '--';
+
                 // Replace chart percentages with --%
                 document.querySelectorAll('.bar-fill').forEach(bar => {
                     const text = bar.textContent;
