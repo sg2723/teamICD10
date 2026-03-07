@@ -337,22 +337,26 @@ async function getCrossTabulation(groupField, responseField) {
     return groups;
 }
 
-// Get Ancestry Distribution
-async function getAncestryDistribution() {
+// Get All Ancestry Records (for filtering)
+async function getAllAncestryRecords() {
     const transaction = db.transaction(['ancestry'], 'readonly');
     const store = transaction.objectStore('ancestry');
-    
+
     return new Promise((resolve, reject) => {
         const request = store.getAll();
-        request.onsuccess = () => {
-            const counts = {};
-            for (const record of request.result) {
-                counts[record.ancestry] = (counts[record.ancestry] || 0) + 1;
-            }
-            resolve(counts);
-        };
+        request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
     });
+}
+
+// Get Ancestry Distribution
+async function getAncestryDistribution() {
+    const records = await getAllAncestryRecords();
+    const counts = {};
+    for (const record of records) {
+        counts[record.ancestry] = (counts[record.ancestry] || 0) + 1;
+    }
+    return counts;
 }
 
 // Get Concerns Distribution
@@ -553,6 +557,7 @@ window.DataSystem = {
     getSummaryStats,
     getQuestionDistribution,
     getCrossTabulation,
+    getAllAncestryRecords,
     getAncestryDistribution,
     getConcernsDistribution,
     getSafeguardsDistribution,
