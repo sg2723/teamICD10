@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Results | Team SynergyIQ Research</title>
+    <title>Results | Team ICD10 Research</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="css/styles.css" rel="stylesheet">
-    <script src="js/data.js"></script>
+
 </head>
 <body class="bg-light">
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container">
             <a class="navbar-brand" href="index.html">
-                <img src="logo.png" alt="Team SynergyIQ" height="40" class="me-2">
-                <span class="brand-gradient">Team SynergyIQ</span>
+                <img src="logo.PNG" alt="Team ICD10" height="40" class="me-2">
+                <span class="brand-gradient">Team ICD10</span>
             </a>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
@@ -29,9 +29,9 @@
 
     <div class="container py-5 mt-4">
         <!-- Header -->
-        <div class="text-center mb-5">
+        <div class="text-center mb-5 pt-5">
             <h1 class="fw-bold mb-2">Survey Results</h1>
-            <p class="text-muted">Aggregate findings from student responses</p>
+            <p class="text-muted">Aggregate findings from participant responses</p>
             
             <!-- Stats Row -->
             <div class="row justify-content-center g-4 mt-3">
@@ -44,7 +44,7 @@
                 <div class="col-6 col-md-3">
                     <div class="stat-card">
                         <div class="stat-number" id="avgTrust">--</div>
-                        <div class="stat-label">Avg Trust Score</div>
+                        <div class="stat-label">Avg Trust Score (out of 5)</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
@@ -229,21 +229,43 @@
             });
         }
 
-        function buildMapping(distribution, labelMap) {
+        function buildMapping(distribution, labelMap, isArrayFormat = false) {
             const result = {};
-            for (const [label, stats] of Object.entries(distribution || {})) {
-                const normalized = labelMap[label] || label;
-                result[normalized] = stats.percentage || 0;
+            
+            if (isArrayFormat && Array.isArray(distribution)) {
+                // Handle array format from PHP API (e.g., [{concern: 'X', count: 10}, ...])
+                const total = distribution.reduce((sum, item) => sum + (item.count || 0), 0);
+                distribution.forEach(item => {
+                    const label = item.concern || item.safeguard || Object.values(item)[0];
+                    const normalized = labelMap[label] || label;
+                    const percentage = total > 0 ? Math.round((item.count / total) * 100) : 0;
+                    result[normalized] = percentage;
+                });
+            } else if (distribution && typeof distribution === 'object') {
+                // Handle object format from DataSystem
+                for (const [label, stats] of Object.entries(distribution)) {
+                    const normalized = labelMap[label] || label;
+                    result[normalized] = stats.percentage || 0;
+                }
             }
+            
             return result;
         }
 
         async function refreshPublicStats({ animate = true } = {}) {
             try {
-                await DataSystem.initialize();
-                const stats = await DataSystem.getSummaryStats();
+                // Fetch stats from PHP API
+                const response = await fetch('php/api/get-stats.php');
+                const result = await response.json();
 
-                if (!stats.totalCompleted || stats.totalCompleted === 0) {
+                if (!result.success || !result.data) {
+                    console.error('Failed to get stats:', result.error);
+                    return;
+                }
+
+                const stats = result.data;
+
+                if (!stats.total_responses || stats.total_responses === 0) {
                     // No data - show placeholders
                     document.getElementById('totalResponses').textContent = '--';
                     document.getElementById('avgTrust').textContent = '--';
@@ -262,39 +284,49 @@
                 }
 
                 if (animate) {
-                    animateNumber(document.getElementById('totalResponses'), 0, stats.totalCompleted, 1000, '');
-                    animateNumber(document.getElementById('avgTrust'), 0, parseFloat(stats.avgTrust) || 0, 1000, '');
-                    animateNumber(document.getElementById('safeguardPct'), 0, stats.safeguardSupport || 0, 1000, '%');
+                    animateNumber(document.getElementById('totalResponses'), 0, stats.total_responses, 1000, '');
+                    animateNumber(document.getElementById('avgTrust'), 0, parseFloat(stats.avg_comfort_score) || 0, 1000, '');
+                    // Calculate safeguard support percentage (cap at 100% since multi-select)
+                    let safeguardSupport = 0;
+                    if (stats.safeguard_preferences && stats.safeguard_preferences.length > 0) {
+                        const totalSafeguards = stats.safeguard_preferences.reduce((sum, s) => sum + s.count, 0);
+                        safeguardSupport = Math.min(100, Math.round((totalSafeguards / stats.total_responses) * 100));
+                    }
+                    animateNumber(document.getElementById('safeguardPct'), 0, safeguardSupport, 1000, '%');
                 } else {
-                    document.getElementById('totalResponses').textContent = stats.totalCompleted;
-                    document.getElementById('avgTrust').textContent = parseFloat(stats.avgTrust || 0).toFixed(1);
-                    document.getElementById('safeguardPct').textContent = (stats.safeguardSupport || 0) + '%';
+                    document.getElementById('totalResponses').textContent = stats.total_responses;
+                    document.getElementById('avgTrust').textContent = parseFloat(stats.avg_comfort_score || 0).toFixed(1);
+                    // Calculate safeguard support percentage (cap at 100% since multi-select)
+                    let safeguardSupport = 0;
+                    if (stats.safeguard_preferences && stats.safeguard_preferences.length > 0) {
+                        const totalSafeguards = stats.safeguard_preferences.reduce((sum, s) => sum + s.count, 0);
+                        safeguardSupport = Math.min(100, Math.round((totalSafeguards / stats.total_responses) * 100));
+                    }
+                    document.getElementById('safeguardPct').textContent = safeguardSupport + '%';
                 }
 
-                const scenarioDist = await DataSystem.getQuestionDistribution('scenario_decision');
-                const scenarioMap = buildMapping(scenarioDist, {
+                // Use stats from PHP API
+                const scenarioMap = buildMapping(stats.scenario_distribution || {}, {
                     'Yes, but only with safeguards': 'Yes with Safeguards'
                 });
                 updateBarChart('#overview .bar-chart', scenarioMap);
 
-                const concernsDist = await DataSystem.getConcernsDistribution();
-                const concernsMap = buildMapping(concernsDist, {
+                const concernsMap = buildMapping(stats.top_concerns || [], {
                     'Bias against certain populations': 'Bias Against Groups',
                     'Lack of transparency': 'Transparency',
                     'Data privacy concerns': 'Data Privacy',
                     'Overreliance on technology': 'Misdiagnosis Risk',
                     'Misdiagnosis risk': 'Misdiagnosis Risk'
-                });
+                }, true);
                 updateBarChart('#overview .bar-chart + .chart-container .bar-chart', concernsMap);
 
-                const safeguardsDist = await DataSystem.getSafeguardsDistribution();
-                const safeguardsMap = buildMapping(safeguardsDist, {
+                const safeguardsMap = buildMapping(stats.safeguard_preferences || [], {
                     'Mandatory doctor oversight': 'Doctor Oversight',
                     'Independent bias testing': 'Bias Testing',
                     'Transparency about how AI works': 'Transparency',
                     'Government regulation': 'Government Reg.',
                     'Patient consent requirements': 'Patient Consent'
-                });
+                }, true);
                 updateBarChart('#overview .chart-container:nth-of-type(3) .bar-chart', safeguardsMap);
 
             } catch (error) {

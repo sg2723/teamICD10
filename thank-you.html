@@ -41,8 +41,8 @@
     <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container">
             <a class="navbar-brand" href="index.html">
-                <img src="logo.png" alt="Team SynergyIQ" height="40" class="me-2">
-                <span class="brand-gradient">Team SynergyIQ</span>
+                <img src="logo.PNG" alt="Team ICD10" height="40" class="me-2">
+                <span class="brand-gradient">Team ICD10</span>
             </a>
         </div>
     </nav>
@@ -58,7 +58,7 @@
                     
                     <h1 class="fw-bold mb-3">Thank You!</h1>
                     <p class="lead text-muted mb-4">
-                        Your response has been recorded. You've contributed to important student-led research on AI and healthcare.
+                        Your response has been recorded. You've contributed to important research on AI and healthcare.
                     </p>
                     
                     <!-- Impact Message -->
@@ -70,7 +70,7 @@
                         <ul class="mb-0">
                             <li>Understand how trust in AI varies across different backgrounds</li>
                             <li>Identify what conditions make AI acceptable in healthcare</li>
-                            <li>Compare attitudes between students with different experiences</li>
+                            <li>Compare attitudes between people with different experiences</li>
                             <li>Inform future policy discussions on medical AI</li>
                         </ul>
                     </div>
@@ -79,7 +79,7 @@
                     <div class="card-custom p-4 mb-4" style="background: linear-gradient(135deg, rgba(46, 196, 214, 0.1), rgba(123, 77, 255, 0.1));">
                         <h5 class="fw-semibold mb-2">Preliminary Insight</h5>
                         <p class="text-muted mb-0">
-                            <strong>Trust is conditional, not absolute.</strong> Most students support AI in cancer diagnosis 
+                            <strong>Trust is conditional, not absolute.</strong> Most people support AI in cancer diagnosis
                             only when certain ethical conditions are met, especially human oversight and fairness testing.
                         </p>
                     </div>
@@ -87,20 +87,8 @@
                     <!-- Actions -->
                     <div class="d-flex flex-wrap gap-3 justify-content-center mb-4">
                         <button class="btn btn-secondary-custom" onclick="shareSurvey()">
-                            <i class="fas fa-share-alt me-2"></i> Share with Classmates
+                            <i class="fas fa-share-alt me-2"></i> Share with others
                         </button>
-                    </div>
-                    
-                    <!-- Share Text -->
-                    <div class="mb-4">
-                        <p class="text-muted small mb-2">Help us reach more students!</p>
-                        <div class="input-group" style="max-width: 400px; margin: 0 auto;">
-                            <input type="text" class="form-control" id="shareLink" 
-                                   value="https://ai-cancer-research.example.edu/survey" readonly>
-                            <button class="btn btn-outline-primary" onclick="copyLink()">
-                                <i class="fas fa-copy"></i>
-                            </button>
-                        </div>
                     </div>
                     
                     <!-- Participant Count -->
@@ -152,7 +140,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="js/data.js"></script>
+
     <script>
         // Create confetti
         function createConfetti() {
@@ -180,7 +168,7 @@
             if (navigator.share) {
                 navigator.share({
                     title: 'AI Cancer Diagnosis Survey',
-                    text: 'Help us understand student attitudes toward AI in healthcare!',
+                    text: 'Help us understand public attitudes toward AI in healthcare!',
                     url: window.location.origin + '/survey.html'
                 });
             } else {
@@ -188,19 +176,19 @@
             }
         }
         
-        // Update participant count
+        // Update participant count from live database
         async function updateCount() {
             try {
-                await DataSystem.initialize();
-                const participants = await DataSystem.getCompletedParticipants();
-                const count = participants ? participants.length : 0;
+                const response = await fetch('php/api/get-stats.php');
+                const result = await response.json();
                 
-                if (count === 0) {
-                    document.getElementById('totalParticipants').textContent = '--';
+                if (result.success && result.data && result.data.total_responses !== undefined) {
+                    document.getElementById('totalParticipants').textContent = result.data.total_responses;
                 } else {
-                    document.getElementById('totalParticipants').textContent = count;
+                    document.getElementById('totalParticipants').textContent = '--';
                 }
             } catch (error) {
+                console.error('Failed to load participant count:', error);
                 document.getElementById('totalParticipants').textContent = '--';
             }
         }

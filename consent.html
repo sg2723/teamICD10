@@ -13,8 +13,8 @@
     <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container">
             <a class="navbar-brand" href="index.html">
-                <img src="logo.png" alt="Team SynergyIQ" height="40" class="me-2">
-                <span class="brand-gradient">Team SynergyIQ</span>
+                <img src="logo.PNG" alt="Team ICD10" height="40" class="me-2">
+                <span class="brand-gradient">Team ICD10</span>
             </a>
             <div class="ms-auto">
                 <a href="index.html" class="text-white text-decoration-none">
@@ -41,10 +41,10 @@
                         <h5 class="fw-semibold mb-3">
                             <i class="fas fa-bullseye text-primary me-2"></i>Research Purpose
                         </h5>
-                        <p class="mb-0">
-                            This survey aims to understand how university students perceive the use of artificial intelligence 
-                            in cancer diagnosis. We are examining attitudes toward trust, fairness, bias, and the role of 
-                            human oversight in healthcare technology.
+                                                <p class="mb-0">
+                            This survey aims to understand how people perceive the use of artificial intelligence
+                            in cancer diagnosis. We are examining attitudes toward trust, fairness, bias, and the
+                            role of human oversight in healthcare technology.
                         </p>
                     </div>
 
@@ -119,6 +119,23 @@
                         </div>
                     </div>
 
+                    <!-- CAPTCHA -->
+                    <div class="mt-4">
+                        <h5 class="fw-semibold mb-3">Verification</h5>
+                        <div class="captcha-box p-3 rounded">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="captcha-question flex-grow-1">
+                                    <span id="captchaNum1">0</span> + <span id="captchaNum2">0</span> = ?
+                                </div>
+                                <input type="number" class="form-control form-control-custom" id="captchaAnswer" 
+                                       placeholder="Enter answer" style="width: 100px;" required>
+                            </div>
+                            <div id="captchaError" class="text-danger small mt-2" style="display: none;">
+                                <i class="fas fa-exclamation-circle me-1"></i> Incorrect answer. Please try again.
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Warning Message -->
                     <div id="consentWarning" class="alert alert-warning mt-3" style="display: none;">
                         <i class="fas fa-exclamation-circle me-2"></i>
@@ -140,7 +157,7 @@
                 <div class="text-center mt-4">
                     <p class="text-muted small">
                         <i class="fas fa-envelope me-1"></i> 
-                        Questions? Contact: <a href="mailto:research@example.edu">research@example.edu</a>
+                        Questions? Contact: <a href="mailto:saanviii.gupta@mail.utoronto.ca">saanviii.gupta@mail.utoronto.ca</a>
                     </p>
                 </div>
             </div>
@@ -183,6 +200,20 @@
                 return;
             }
             
+            // Validate CAPTCHA
+            const captchaNum1 = parseInt(document.getElementById('captchaNum1').textContent);
+            const captchaNum2 = parseInt(document.getElementById('captchaNum2').textContent);
+            const userAnswer = parseInt(document.getElementById('captchaAnswer').value);
+            
+            if (isNaN(userAnswer) || userAnswer !== (captchaNum1 + captchaNum2)) {
+                document.getElementById('captchaError').style.display = 'block';
+                // Generate new CAPTCHA
+                generateCaptcha();
+                return;
+            }
+            
+            document.getElementById('captchaError').style.display = 'none';
+            
             // Store consent in session
             sessionStorage.setItem('consentGiven', 'true');
             sessionStorage.setItem('consentTime', new Date().toISOString());
@@ -190,6 +221,19 @@
             // Redirect to survey
             window.location.href = 'survey.html';
         }
+        
+        // Generate random CAPTCHA
+        function generateCaptcha() {
+            const num1 = Math.floor(Math.random() * 10) + 1; // 1-10
+            const num2 = Math.floor(Math.random() * 10) + 1; // 1-10
+            document.getElementById('captchaNum1').textContent = num1;
+            document.getElementById('captchaNum2').textContent = num2;
+            document.getElementById('captchaAnswer').value = '';
+            document.getElementById('captchaError').style.display = 'none';
+        }
+        
+        // Initialize CAPTCHA on page load
+        generateCaptcha();
     </script>
 </body>
 </html>

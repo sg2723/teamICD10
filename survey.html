@@ -7,7 +7,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="css/styles.css" rel="stylesheet">
-    <script src="js/data.js"></script>
+
     <style>
         .survey-section { display: none; }
         .survey-section.active { display: block; animation: fadeIn 0.5s ease; }
@@ -22,8 +22,8 @@
     <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container">
             <a class="navbar-brand" href="index.html">
-                <img src="logo.png" alt="Team SynergyIQ" height="40" class="me-2">
-                <span class="brand-gradient">Team SynergyIQ</span>
+                <img src="logo.PNG" alt="Team ICD10" height="40" class="me-2">
+                <span class="brand-gradient">Team ICD10</span>
             </a>
             <div class="ms-auto">
                 <span class="text-white-50 small">
@@ -58,9 +58,9 @@
                             
                             <!-- University -->
                             <div class="mb-4">
-                                <label class="form-label-custom">Which university do you currently attend? *</label>
-                                <select class="form-select form-control-custom" name="university" id="universitySelect" onchange="showUniversityOther(this.value)" required>
-                                    <option value="" selected disabled>Select your university</option>
+                                <label class="form-label-custom">Which institution are you affiliated with? <span class="text-muted">(optional)</span></label>
+                                <select class="form-select form-control-custom" name="university" id="universitySelect" onchange="showUniversityOther(this.value)">
+                                    <option value="prefer_not_to_answer" selected>Prefer not to answer / Not a student</option>
                                     <option value="utoronto">University of Toronto</option>
                                     <option value="mcmaster">McMaster University</option>
                                     <option value="york">York University</option>
@@ -71,6 +71,7 @@
                                     <option value="canadian_other">Other Canadian University</option>
                                     <option value="international">International University</option>
                                 </select>
+                                <small class="text-muted">Leave blank if not applicable</small>
                             </div>
                             
                             <!-- University Other -->
@@ -81,8 +82,13 @@
                             
                             <!-- Field of Study (Multiple Selection for Double Majors) -->
                             <div class="mb-4">
-                                <label class="form-label-custom">What is your field of study? *</label>
-                                <div class="checkbox-group" id="fieldGroup" data-required="true" data-group="field_of_study">
+                                <label class="form-label-custom">What is your field of study? <span class="text-muted">(optional - select all that apply)</span></label>
+                                <div class="checkbox-group" id="fieldGroup" data-group="field_of_study">
+                                    <div class="checkbox-card selected" onclick="toggleCheckbox(this)" data-default="true">
+                                        <div class="checkbox-indicator"></div>
+                                        <span>Not applicable</span>
+                                        <input type="checkbox" name="field_of_study" value="not_applicable" checked style="display: none;">
+                                    </div>
                                     <div class="checkbox-card" onclick="toggleCheckbox(this)">
                                         <div class="checkbox-indicator"></div>
                                         <span>Health / Medicine</span>
@@ -121,8 +127,13 @@
                             </div>
                             
                             <!-- Year of Study -->
-                            <div class="mb-4" data-required="true" id="yearGroup">
-                                <label class="form-label-custom">What year of study are you in? *</label>
+                            <div class="mb-4" id="yearGroup">
+                                <label class="form-label-custom">What year of study are you in? <span class="text-muted">(optional)</span></label>
+                                <div class="option-card selected" onclick="selectRadio(this, 'year')" data-default="true">
+                                    <div class="option-indicator"></div>
+                                    <span>Not applicable</span>
+                                    <input type="radio" name="year" value="not_applicable" checked style="display: none;">
+                                </div>
                                 <div class="option-card" onclick="selectRadio(this, 'year')">
                                     <div class="option-indicator"></div>
                                     <span>1st year</span>
@@ -219,20 +230,10 @@
                                     <div class="option-indicator"></div>
                                     <span>Non-binary</span>
                                 </div>
-                                <div class="option-card" onclick="selectRadio(this, 'gender', true)">
-                                    <div class="option-indicator"></div>
-                                    <span>Prefer to self-describe</span>
-                                </div>
                                 <div class="option-card" onclick="selectRadio(this, 'gender')">
                                     <div class="option-indicator"></div>
                                     <span>Prefer not to say</span>
                                 </div>
-                            </div>
-                            
-                            <!-- Gender Other -->
-                            <div class="mb-4" id="genderOther" style="display: none;">
-                                <label class="form-label-custom">Please specify your gender identity</label>
-                                <input type="text" class="form-control form-control-custom" name="gender_other" placeholder="Enter your gender identity">
                             </div>
                             
                             <!-- Ancestry (Multi-select) -->
@@ -301,13 +302,27 @@
                             <!-- Comfort Level -->
                             <div class="mb-4">
                                 <label class="form-label-custom">How comfortable are you with AI assisting doctors in diagnosing cancer? *</label>
-                                <div class="range-container">
-                                    <input type="range" min="1" max="5" value="3" id="comfortRange" oninput="updateRangeDisplay(this.value)">
-                                    <div class="range-labels">
-                                        <span>Very Uncomfortable</span>
-                                        <span>Very Comfortable</span>
+                                <div class="likert-scale" data-required="true">
+                                    <div class="likert-options">
+                                        <div class="likert-option" onclick="selectLikert(this, 1, 'comfort')">
+                                            <span class="likert-number">1</span>
+                                            <span class="likert-label">Very Uncomfortable</span>
+                                        </div>
+                                        <div class="likert-option" onclick="selectLikert(this, 2, 'comfort')">
+                                            <span class="likert-number">2</span>
+                                        </div>
+                                        <div class="likert-option selected" onclick="selectLikert(this, 3, 'comfort')" data-default="true">
+                                            <span class="likert-number">3</span>
+                                        </div>
+                                        <div class="likert-option" onclick="selectLikert(this, 4, 'comfort')">
+                                            <span class="likert-number">4</span>
+                                        </div>
+                                        <div class="likert-option" onclick="selectLikert(this, 5, 'comfort')">
+                                            <span class="likert-number">5</span>
+                                            <span class="likert-label">Very Comfortable</span>
+                                        </div>
                                     </div>
-                                    <div class="range-value" id="comfortDisplay">3</div>
+                                    <input type="hidden" name="comfort_score" id="comfortScore" value="3">
                                 </div>
                             </div>
                             
@@ -412,13 +427,27 @@
                             <!-- Bias Importance -->
                             <div class="mb-4">
                                 <label class="form-label-custom">How important is it that AI medical systems are tested for bias across different populations? *</label>
-                                <div class="range-container">
-                                    <input type="range" min="1" max="5" value="3" id="biasRange" oninput="updateRangeDisplay(this.value, 'bias')">
-                                    <div class="range-labels">
-                                        <span>Not Important</span>
-                                        <span>Extremely Important</span>
+                                <div class="likert-scale" data-required="true">
+                                    <div class="likert-options">
+                                        <div class="likert-option" onclick="selectLikert(this, 1, 'bias')">
+                                            <span class="likert-number">1</span>
+                                            <span class="likert-label">Not Important</span>
+                                        </div>
+                                        <div class="likert-option" onclick="selectLikert(this, 2, 'bias')">
+                                            <span class="likert-number">2</span>
+                                        </div>
+                                        <div class="likert-option selected" onclick="selectLikert(this, 3, 'bias')" data-default="true">
+                                            <span class="likert-number">3</span>
+                                        </div>
+                                        <div class="likert-option" onclick="selectLikert(this, 4, 'bias')">
+                                            <span class="likert-number">4</span>
+                                        </div>
+                                        <div class="likert-option" onclick="selectLikert(this, 5, 'bias')">
+                                            <span class="likert-number">5</span>
+                                            <span class="likert-label">Extremely Important</span>
+                                        </div>
                                     </div>
-                                    <div class="range-value" id="biasDisplay">3</div>
+                                    <input type="hidden" name="bias_importance" id="biasScore" value="3">
                                 </div>
                             </div>
                         </div>
@@ -555,11 +584,21 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // Check for consent before allowing access to survey
+        if (!sessionStorage.getItem('consentGiven')) {
+            window.location.href = 'consent.html';
+            exit;
+        }
+        
         let currentSection = 1;
         const totalSections = 6;
         
-        // Store answers
-        const answers = {};
+        // Store answers with default values from radio buttons
+        const answers = {
+            'ai_familiarity': 3,  // Default from likert scale
+            'comfort_score': 3,    // Default from comfort radio
+            'bias_importance': 3   // Default from bias radio
+        };
         
         // Add data-required to parent divs of required radio groups based on label *
         document.addEventListener('DOMContentLoaded', function() {
@@ -613,8 +652,12 @@
                     // Skip checkbox groups - they are validated separately
                     if (group.classList.contains('checkbox-group')) return;
                     
-                    const selected = group.querySelector('.option-card.selected');
-                    if (!selected) {
+                    // Check for option-card selected OR likert-option selected OR hidden input has value
+                    const selected = group.querySelector('.option-card.selected') || group.querySelector('.likert-option.selected');
+                    const hiddenInput = group.querySelector('input[type="hidden"]');
+                    const hasValue = hiddenInput && hiddenInput.value && hiddenInput.value !== '';
+                    
+                    if (!selected && !hasValue) {
                         isValid = false;
                         group.classList.add('needs-selection');
                     } else {
@@ -684,13 +727,6 @@
             card.appendChild(input);
             answers[group] = text;
             
-            // Show/hide gender other field
-            if (group === 'gender' && showOther) {
-                document.getElementById('genderOther').style.display = 'block';
-            } else if (group === 'gender') {
-                document.getElementById('genderOther').style.display = 'none';
-            }
-            
             // Show/hide year other field
             if (group === 'year' && text === 'Other') {
                 document.getElementById('yearOther').style.display = 'block';
@@ -719,11 +755,20 @@
             }
         }
         
-        function selectLikert(card, value) {
+        function selectLikert(card, value, type) {
             const parent = card.parentElement;
             parent.querySelectorAll('.likert-option').forEach(c => c.classList.remove('selected'));
             card.classList.add('selected');
-            answers['ai_familiarity'] = value;
+            
+            if (type === 'comfort') {
+                answers['comfort_score'] = value;
+                document.getElementById('comfortScore').value = value;
+            } else if (type === 'bias') {
+                answers['bias_importance'] = value;
+                document.getElementById('biasScore').value = value;
+            } else {
+                answers['ai_familiarity'] = value;
+            }
         }
         
         function updateRangeDisplay(value, prefix = 'comfort') {
@@ -789,84 +834,60 @@
         }
         
         async function submitSurvey() {
-            // Collect all answers
+            // Prevent double submission
             const btn = document.getElementById('nextBtn');
+            if (btn.disabled) return;
+            
             btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Submitting...';
             btn.disabled = true;
             
             try {
-                // Initialize database
-                await DataSystem.initialize();
-                
                 // Get all form data
                 const formData = getFormData();
                 
-                // Calculate duration
+                // Calculate duration in seconds
                 const startTime = sessionStorage.getItem('surveyStartTime');
-                const endTime = new Date().toISOString();
-                const duration = startTime ? new Date(endTime) - new Date(startTime) : null;
+                const durationSeconds = startTime ? Math.floor((Date.now() - new Date(startTime).getTime()) / 1000) : null;
                 
-                // Get selected fields of study
-                const fieldCheckboxes = document.querySelectorAll('input[name="field_of_study"]:checked');
-                const selectedFields = Array.from(fieldCheckboxes).map(cb => cb.value);
+                // Add duration to form data
+                const submitData = {
+                    ...formData,
+                    duration_seconds: durationSeconds
+                };
                 
-                // If multiple fields selected, create one entry per field
-                if (selectedFields.length > 1) {
-                    // Save multiple entries - one for each field
-                    for (const field of selectedFields) {
-                        const fieldData = { ...formData, field_of_study: field };
-                        
-                        const participantId = await DataSystem.saveParticipant({
-                            ...fieldData,
-                            duration: duration,
-                            completed: true,
-                            created_at: endTime
-                        });
-                        
-                        // Save multi-select data for each entry
-                        if (formData.ancestry && formData.ancestry.length > 0) {
-                            await DataSystem.saveAncestry(participantId, formData.ancestry);
-                        }
-                        
-                        if (formData.concerns && formData.concerns.length > 0) {
-                            await DataSystem.saveConcerns(participantId, formData.concerns);
-                        }
-                        
-                        if (formData.safeguards && formData.safeguards.length > 0) {
-                            await DataSystem.saveSafeguards(participantId, formData.safeguards);
-                        }
-                    }
-                } else {
-                    // Single field - save normally
-                    const participantId = await DataSystem.saveParticipant({
-                        ...formData,
-                        duration: duration,
-                        completed: true,
-                        created_at: endTime
-                    });
+                // Submit to PHP API
+                const response = await fetch('php/api/submit-survey.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(submitData)
+                });
+                
+                const result = await response.json();
+                
+                if (!response.ok || !result.success) {
+                    // Build detailed error message
+                    let errorMsg = result.error || result.message || 'Submission failed';
                     
-                    // Save multi-select data
-                    if (formData.ancestry && formData.ancestry.length > 0) {
-                        await DataSystem.saveAncestry(participantId, formData.ancestry);
+                    // If we have details about missing fields, show them
+                    if (result.details && result.details.missing_labels) {
+                        errorMsg = 'Please complete the following required fields:\n• ' + result.details.missing_labels.join('\n• ');
+                    } else if (result.details && result.details.missing_fields) {
+                        errorMsg = 'Please complete the following required fields:\n• ' + result.details.missing_fields.join('\n• ');
                     }
                     
-                    if (formData.concerns && formData.concerns.length > 0) {
-                        await DataSystem.saveConcerns(participantId, formData.concerns);
-                    }
-                    
-                    if (formData.safeguards && formData.safeguards.length > 0) {
-                        await DataSystem.saveSafeguards(participantId, formData.safeguards);
-                    }
+                    throw new Error(errorMsg);
                 }
                 
-                // Redirect to thank you
+                // Success - redirect to thank you
                 setTimeout(() => {
                     window.location.href = 'thank-you.html';
                 }, 1000);
                 
             } catch (error) {
                 console.error('Error saving data:', error);
-                alert('There was an error saving your response. Please try again.');
+                alert(error.message);
                 btn.disabled = false;
                 btn.innerHTML = 'Submit <i class="fas fa-check ms-2"></i>';
             }
@@ -883,10 +904,10 @@
             const universityOther = document.querySelector('input[name="university_other"]');
             if (universityOther && universityOther.value) data.university_other = universityOther.value;
             
-            // Field of Study (handle multiple selections)
+            // Field of Study (handle multiple selections) - keep as array for PHP API
             const fieldCheckboxes = document.querySelectorAll('input[name="field_of_study"]:checked');
             if (fieldCheckboxes.length > 0) {
-                data.field_of_study = Array.from(fieldCheckboxes).map(cb => cb.value).join(', ');
+                data.field_of_study = Array.from(fieldCheckboxes).map(cb => cb.value);
             }
             
             // Field Other
@@ -918,8 +939,6 @@
             // Gender
             const genderInput = document.querySelector('input[name="gender"]:checked');
             if (genderInput) data.gender = genderInput.value;
-            const genderOther = document.getElementById('genderOther');
-            if (genderOther && genderOther.value) data.gender_other = genderOther.value;
             
             // Awareness
             const awareInput = document.querySelector('input[name="aware"]:checked');
@@ -941,7 +960,7 @@
             if (biasBeliefInput) data.bias_belief = biasBeliefInput.value;
             
             // Bias Importance
-            data.bias_importance = answers['bias_score'] || null;
+            data.bias_importance = answers['bias_importance'] || null;
             
             // Scenario
             const scenarioInput = document.querySelector('input[name="scenario"]:checked');

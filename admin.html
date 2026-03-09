@@ -3,14 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Research Dashboard | Team SynergyIQ (Admin)</title>
+    <title>Research Dashboard | Team ICD10 (Admin)</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="css/styles.css" rel="stylesheet">
-    <script src="js/data.js"></script>
+
     <style>
+        :root {
+            --primary-teal: #2EC4D6;
+            --primary-purple: #7B4DFF;
+            --deep-blue: #1F3A8A;
+            --light-bg: #F6F9FC;
+            --card-bg: #FFFFFF;
+            --text-dark: #1F2937;
+            --text-muted: #6B7280;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+        }
         .login-container { max-width: 400px; margin: 100px auto; }
-        .admin-badge { background: #dc3545; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; }
+        .admin-badge { background: var(--primary-purple); color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; }
+        
+        /* Filter select alignment with public palette */
+        .filter-select {
+            border: 2px solid rgba(46, 196, 214, 0.3);
+            border-radius: 8px;
+            padding: 8px 12px;
+            width: 100%;
+            background-color: #fff;
+            transition: all 0.3s ease;
+        }
+        .filter-select:focus {
+            border-color: var(--primary-teal);
+            box-shadow: 0 0 0 3px rgba(46, 196, 214, 0.15);
+            outline: none;
+        }
     </style>
 </head>
 <body class="bg-light">
@@ -46,12 +72,14 @@
 
     <!-- Admin Dashboard (hidden until authenticated) -->
     <div id="dashboardSection" style="display: none;">
+        
+        <!-- ============================================ -->
         <!-- Navigation -->
         <nav class="navbar navbar-expand-lg navbar-custom">
-            <div class="container">
+            <div class="container-fluid">
                 <a class="navbar-brand" href="index.html">
-                <img src="logo.png" alt="Team SynergyIQ" height="40" class="me-2">
-                <span class="brand-gradient">Team SynergyIQ</span> <span class="admin-badge">ADMIN</span>
+                <img src="logo.PNG" alt="Team ICD10" height="40" class="me-2">
+                <span class="brand-gradient">Team ICD10</span> <span class="admin-badge">ADMIN</span>
             </a>
                 <div class="d-flex align-items-center">
                     <span class="text-white-50 me-3"><i class="fas fa-user-shield me-1"></i> Research Team</span>
@@ -67,7 +95,7 @@
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <div>
                     <h1 class="fw-bold mb-1">Research Dashboard</h1>
-                    <p class="text-muted mb-0">Full data analysis and cross-group comparisons</p>
+                    <p class="text-muted mb-0">Survey data analysis organized by research sections</p>
                 </div>
                 <div class="d-flex gap-2">
                     <button class="btn btn-secondary-custom" onclick="exportCSV()">
@@ -81,61 +109,6 @@
             <div id="dataStatus" class="alert alert-info" style="display:none;">
                 <strong>Data status:</strong> Initializing...
             </div>
-
-            <!-- Stats Row -->
-            <div class="row g-4 mb-4">
-                <div class="col-6 col-md-3">
-                    <div class="stat-card">
-                        <div class="stat-number" id="totalResponses">--</div>
-                        <div class="stat-label">Total Responses</div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="stat-card">
-                        <div class="stat-number" id="completeRate">--</div>
-                        <div class="stat-label">Completion Rate</div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="stat-card">
-                        <div class="stat-number" id="avgTime">--</div>
-                        <div class="stat-label">Avg Time</div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="stat-card">
-                        <div class="stat-number" id="todayCount">--</div>
-                        <div class="stat-label">Today's Responses</div>
-                    </div>
-                </div>
-            </div>
-            <div class="row g-4 mb-4">
-                <div class="col-6 col-md-3">
-                    <div class="stat-card">
-                        <div class="stat-number" id="completedResponses">--</div>
-                        <div class="stat-label">Completed Surveys</div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="stat-card">
-                        <div class="stat-number" id="universitiesCount">--</div>
-                        <div class="stat-label">Universities Represented</div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="stat-card">
-                        <div class="stat-number" id="avgFamiliarity">--</div>
-                        <div class="stat-label">Average AI Familiarity</div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="stat-card">
-                        <div class="stat-number" id="illnessPct">--</div>
-                        <div class="stat-label">% With Illness Experience</div>
-                    </div>
-                </div>
-            </div>
-            <div id="insightText" class="alert alert-info" style="display:none;"></div>
 
             <!-- Filters -->
             <div class="filter-section mb-4">
@@ -255,31 +228,46 @@
                 </div>
             </div>
 
-            <!-- Tabs -->
+            <!-- Tabs - Organized by Survey Sections -->
             <ul class="nav nav-tabs-custom mb-4" id="adminTabs" role="tablist">
                 <li class="nav-item">
-                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#overview">
-                        Overview
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#summary">
+                        Summary
                     </button>
                 </li>
                 <li class="nav-item">
-                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#crossIllness">
-                        By Illness Experience
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#section1">
+                        1. Participant Background
                     </button>
                 </li>
                 <li class="nav-item">
-                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#crossField">
-                        By Field of Study
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#section2">
+                        2. Attitudes Toward AI
                     </button>
                 </li>
                 <li class="nav-item">
-                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#crossAncestry">
-                        By Ancestry
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#section3">
+                        3. Ethical Concerns
                     </button>
                 </li>
                 <li class="nav-item">
-                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#responses">
-                        Raw Data
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#section4">
+                        4. Safeguards & Use
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#section5">
+                        5. Open Responses
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#section6">
+                        6. Cross-Group Comparisons
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#fullData">
+                        Full Raw Data
                     </button>
                 </li>
                 <li class="nav-item">
@@ -291,133 +279,375 @@
 
             <!-- Tab Content -->
             <div class="tab-content">
-                <!-- Overview -->
-                <div class="tab-pane fade show active" id="overview">
+                
+                <!-- TAB: Summary (Top Summary Row) -->
+                <div class="tab-pane fade show active" id="summary">
+                    <p class="text-muted mb-3"><strong>Overview metrics</strong> from all survey responses.</p>
+                    
+                    <!-- Top Summary Row: Total Responses, Universities, AI Familiarity, Illness Experience, Support With Safeguards, Avg Time -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stat-card">
+                                <div class="stat-number" id="totalResponses">--</div>
+                                <div class="stat-label">Total Responses</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stat-card">
+                                <div class="stat-number" id="universitiesCount">--</div>
+                                <div class="stat-label">Universities Represented</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stat-card">
+                                <div class="stat-number" id="avgFamiliarity">--</div>
+                                <div class="stat-label">Average AI Familiarity</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stat-card">
+                                <div class="stat-number" id="illnessPct">--%</div>
+                                <div class="stat-label">Illness Experience</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stat-card">
+                                <div class="stat-number" id="safeguardsPct">--%</div>
+                                <div class="stat-label">Support With Safeguards</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stat-card">
+                                <div class="stat-number" id="avgTime">--s</div>
+                                <div class="stat-label">Avg Time</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Additional stats row -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stat-card">
+                                <div class="stat-number" id="completedResponses">--</div>
+                                <div class="stat-label">Completed</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stat-card">
+                                <div class="stat-number" id="completeRate">--%</div>
+                                <div class="stat-label">Completion Rate</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stat-card">
+                                <div class="stat-number" id="todayCount">--</div>
+                                <div class="stat-label">Today</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stat-card">
+                                <div class="stat-number" id="weekCount">--</div>
+                                <div class="stat-label">This Week</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 1: Participant Background -->
+                <div class="tab-pane fade" id="section1">
+                    <p class="text-muted mb-3"><strong>Section 1: Participant Background</strong> - Demographics and background information of survey respondents.</p>
+                    
                     <div class="row g-4">
                         <div class="col-lg-6">
                             <div class="chart-container">
-                                <h5 class="chart-title">Scenario Decision</h5>
-                                <div class="bar-chart">
-                                    <div class="bar-item"><span class="bar-label">Yes</span><div class="bar-container"><div class="bar-fill" style="width: 15%;">15%</div></div></div>
-                                    <div class="bar-item"><span class="bar-label">Yes w/ Safeguards</span><div class="bar-container"><div class="bar-fill purple" style="width: 56%;">56%</div></div></div>
-                                    <div class="bar-item"><span class="bar-label">No</span><div class="bar-container"><div class="bar-fill blue" style="width: 18%;">18%</div></div></div>
-                                    <div class="bar-item"><span class="bar-label">Unsure</span><div class="bar-container"><div class="bar-fill teal" style="width: 11%;">11%</div></div></div>
-                                </div>
+                                <h5 class="chart-title">What is your university? *</h5>
+                                <div id="chartUniversity"></div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="chart-container">
-                                <h5 class="chart-title">Trust vs Bias Concern</h5>
-                                <div class="bar-chart">
-                                    <div class="bar-item"><span class="bar-label">Believe Bias Possible</span><div class="bar-container"><div class="bar-fill" style="width: 68%;">68%</div></div></div>
-                                    <div class="bar-item"><span class="bar-label">Bias Testing Important</span><div class="bar-container"><div class="bar-fill purple" style="width: 82%;">82%</div></div></div>
+                                <h5 class="chart-title">What is your field of study? *</h5>
+                                <div id="chartField"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">What year of study are you in? *</h5>
+                                <div id="chartYear"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">What is your age group? *</h5>
+                                <div id="chartAge"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">What is your gender identity? *</h5>
+                                <div id="chartGender"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">What is your ancestry? (Select all that apply)</h5>
+                                <div id="chartAncestry"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">Do you have any personal or family experience with serious illness (e.g., cancer, chronic disease)? *</h5>
+                                <div id="chartIllness"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">How familiar are you with artificial intelligence (AI) technologies? *</h5>
+                                <div id="chartAIFamiliarity"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Attitudes Toward AI in Cancer Diagnosis -->
+                <div class="tab-pane fade" id="section2">
+                    <p class="text-muted mb-3"><strong>Section 2: Attitudes Toward AI in Cancer Diagnosis</strong> - Awareness, comfort, trust, and doctor verification attitudes.</p>
+                    
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">How much have you heard or read about AI being used in medical diagnosis, including cancer detection? *</h5>
+                                <div id="chartAwareness"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">How comfortable would you be having AI help diagnose cancer in a medical setting? *</h5>
+                                <div id="chartComfort"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">How much do you trust AI to accurately diagnose cancer? *</h5>
+                                <div id="chartTrust"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">Should a doctor always verify an AI's diagnosis before sharing it with patients? *</h5>
+                                <div id="chartDoctorVerify"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Ethical Concerns -->
+                <div class="tab-pane fade" id="section3">
+                    <p class="text-muted mb-3"><strong>Section 3: Ethical Concerns</strong> - Beliefs about AI performance, bias testing, and top concerns.</p>
+                    
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">Do you think AI can perform better than human doctors at diagnosing cancer? *</h5>
+                                <div id="chartAIPerformance"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">How important is it to test AI systems for bias across different racial, ethnic, and socioeconomic groups before using them in healthcare? *</h5>
+                                <div id="chartBiasImportance"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">What are your top concerns about AI being used in cancer diagnosis? (Select all that apply)</h5>
+                                <div id="chartTopConcerns"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: Safeguards and Conditions for Use -->
+                <div class="tab-pane fade" id="section4">
+                    <p class="text-muted mb-3"><strong>Section 4: Safeguards and Conditions for Use</strong> - Preferred safeguards, disclosure preferences, and scenario decisions.</p>
+                    
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">Which safeguards would make you more comfortable with AI in cancer diagnosis? (Select all that apply)</h5>
+                                <div id="chartPreferredSafeguards"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">If AI were used in your cancer diagnosis, how would you prefer to be informed? *</h5>
+                                <div id="chartDisclosurePreference"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">Scenario: If you were a patient and an AI system flagged a potential cancer diagnosis, what would you prefer doctors to do? *</h5>
+                                <div id="chartScenarioDecision"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 5: Open Responses -->
+                <div class="tab-pane fade" id="section5">
+                    <p class="text-muted mb-3"><strong>Section 5: Open Responses</strong> - Participant perspectives on the role of AI and necessary safeguards.</p>
+                    
+                    <div class="row g-4">
+                        <!-- LEFT: Role of AI Responses -->
+                        <div class="col-md-6">
+                            <div class="chart-container h-100">
+                                <h5 class="chart-title">What role do you think AI should play in cancer diagnosis? (Open-ended)</h5>
+                                <div id="roleOfAIList" class="open-responses-col">
+                                    <p class="text-muted p-3">Loading...</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- RIGHT: Safeguards Responses -->
+                        <div class="col-md-6">
+                            <div class="chart-container h-100">
+                                <h5 class="chart-title">What safeguards do you think are necessary before using AI for cancer diagnosis? (Open-ended)</h5>
+                                <div id="safeguardsList" class="open-responses-col">
+                                    <p class="text-muted p-3">Loading...</p>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Cross: Illness Experience -->
-                <div class="tab-pane fade" id="crossIllness">
-                    <div class="chart-container">
-                        <h5 class="chart-title">Trust in AI by Illness Experience</h5>
-                        <p class="text-muted mb-3">Key comparison: Do people with illness experience think differently?</p>
-                        <div class="bar-chart">
-                            <div class="bar-item">
-                                <span class="bar-label">Has Experience - Support AI</span>
-                                <div class="bar-container">
-                                    <div class="bar-fill purple" style="width: 82%;">82%</div>
-                                </div>
-                            </div>
-                            <div class="bar-item">
-                                <span class="bar-label">No Experience - Support AI</span>
-                                <div class="bar-container">
-                                    <div class="bar-fill teal" style="width: 65%;">65%</div>
-                                </div>
-                            </div>
-                            <div class="bar-item">
-                                <span class="bar-label">Has Experience - Need Safeguards</span>
-                                <div class="bar-container">
-                                    <div class="bar-fill" style="width: 88%;">88%</div>
-                                </div>
-                            </div>
-                            <div class="bar-item">
-                                <span class="bar-label">No Experience - Need Safeguards</span>
-                                <div class="bar-container">
-                                    <div class="bar-fill blue" style="width: 72%;">72%</div>
-                                </div>
+                <!-- TAB 6: Cross-Group Comparisons -->
+                <div class="tab-pane fade" id="section6">
+                    <p class="text-muted mb-3"><strong>Section 6: Cross-Group Comparisons</strong> - How attitudes vary across different demographic groups.</p>
+                    
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">Illness Experience vs. Trust in AI for Cancer Diagnosis</h5>
+                                <div id="chartCrossIllnessTrust"></div>
+                                <p class="small text-muted mt-2" id="insightIllnessTrust">--</p>
                             </div>
                         </div>
-                        <div class="alert alert-success mt-3">
-                            <i class="fas fa-chart-line me-2"></i>
-                            <strong>Insight:</strong> People with illness experience show <strong>stronger preference for AI with human oversight</strong> 
-                            rather than blanket acceptance or rejection.
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">Illness Experience vs. Scenario Decision</h5>
+                                <div id="chartCrossIllnessScenario"></div>
+                                <p class="small text-muted mt-2" id="insightIllnessScenario">--</p>
+                            </div>
                         </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">Field of Study vs. Trust in AI for Cancer Diagnosis</h5>
+                                <div id="chartCrossFieldTrust"></div>
+                                <p class="small text-muted mt-2" id="insightFieldTrust">--</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">Field of Study vs. Scenario Decision</h5>
+                                <div id="chartCrossFieldScenario"></div>
+                                <p class="small text-muted mt-2" id="insightFieldScenario">--</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">Ancestry vs. Belief in AI Bias</h5>
+                                <div id="chartCrossAncestryBias"></div>
+                                <p class="small text-muted mt-2" id="insightAncestryBias">--</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="chart-title">AI Familiarity vs. Comfort with AI Diagnosis</h5>
+                                <div id="chartCrossAIFamiliarity"></div>
+                                <p class="small text-muted mt-2" id="insightAIFamiliarity">--</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-success mt-3">
+                        <i class="fas fa-chart-line me-2"></i>
+                        <strong>Insight:</strong> People with illness experience show <strong>stronger preference for AI with human oversight</strong> 
+                        rather than blanket acceptance or rejection.
                     </div>
                 </div>
 
-                <!-- Cross: Field of Study -->
-                <div class="tab-pane fade" id="crossField">
-                    <div class="chart-container">
-                        <h5 class="chart-title">Trust in AI by Field of Study</h5>
-                        <div class="bar-chart">
-                            <div class="bar-item"><span class="bar-label">Health/Medicine</span><div class="bar-container"><div class="bar-fill" style="width: 72%;">72%</div></div></div>
-                            <div class="bar-item"><span class="bar-label">CS/Engineering</span><div class="bar-container"><div class="bar-fill purple" style="width: 68%;">68%</div></div></div>
-                            <div class="bar-item"><span class="bar-label">Business</span><div class="bar-container"><div class="bar-fill blue" style="width: 62%;">62%</div></div></div>
-                            <div class="bar-item"><span class="bar-label">Social Sciences</span><div class="bar-container"><div class="bar-fill teal" style="width: 55%;">55%</div></div></div>
-                            <div class="bar-item"><span class="bar-label">Humanities</span><div class="bar-container"><div class="bar-fill" style="width: 45%;">45%</div></div></div>
+                <!-- Full Raw Data -->
+                <div class="tab-pane fade" id="fullData">
+                    <p class="text-muted mb-3"><strong>Complete survey responses</strong> with all fields. Use search, sort, and export.</p>
+                    <!-- Header with title and export button -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0"><i class="fas fa-database me-2"></i>All Responses</h5>
+                        <button class="btn btn-outline-primary btn-sm" onclick="exportToCSV()">
+                            <i class="fas fa-download me-1"></i> Export CSV
+                        </button>
+                    </div>
+                    
+                    <!-- Search and Filter -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" id="searchInput" placeholder="Search responses..." oninput="filterResponses()">
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="universityFilter" onchange="filterResponses()">
+                                <option value="">All Universities</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="scenarioFilter" onchange="filterResponses()">
+                                <option value="">All Scenarios</option>
+                                <option value="Yes">Yes</option>
+                                <option value="Yes, but only with safeguards">Yes with Safeguards</option>
+                                <option value="No">No</option>
+                                <option value="Unsure">Unsure</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-select" id="limitSelect" onchange="changeLimit()">
+                                <option value="25">25 per page</option>
+                                <option value="50">50 per page</option>
+                                <option value="100">100 per page</option>
+                                <option value="500">500 per page</option>
+                            </select>
                         </div>
                     </div>
-                </div>
-
-                <!-- Cross: Ancestry -->
-                <div class="tab-pane fade" id="crossAncestry">
-                    <div class="chart-container">
-                        <h5 class="chart-title">Bias Concerns by Ancestry</h5>
-                        <div class="alert alert-warning mb-3">
-                            <i class="fas fa-exclamation-triangle me-2"></i>
-                            <strong>Sensitive Data:</strong> Small group sizes may allow identification. Handle carefully in presentations.
+                    
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Date</th>
+                                        <th>University</th>
+                                        <th>Field</th>
+                                        <th>Year</th>
+                                        <th>Illness</th>
+                                        <th>Age</th>
+                                        <th>Gender</th>
+                                        <th>Ancestry</th>
+                                        <th>AI Familiar</th>
+                                        <th>Comfort</th>
+                                        <th>Trust</th>
+                                        <th>Bias</th>
+                                        <th>Scenario</th>
+                                        <th>Role of AI</th>
+                                        <th>Safeguards Open</th>
+                                        <th>Duration</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="responseTable">
+                                    <tr><td colspan="19" class="text-center text-muted">Loading survey responses...</td></tr>
+                                </tbody>
+                            </table>
                         </div>
-                        <div class="bar-chart">
-                            <div class="bar-item"><span class="bar-label">East Asian</span><div class="bar-container"><div class="bar-fill" style="width: 65%;">65%</div></div></div>
-                            <div class="bar-item"><span class="bar-label">South Asian</span><div class="bar-container"><div class="bar-fill purple" style="width: 58%;">58%</div></div></div>
-                            <div class="bar-item"><span class="bar-label">Black/African</span><div class="bar-container"><div class="bar-fill blue" style="width: 72%;">72%</div></div></div>
-                            <div class="bar-item"><span class="bar-label">White/European</span><div class="bar-container"><div class="bar-fill teal" style="width: 55%;">55%</div></div></div>
-                            <div class="bar-item"><span class="bar-label">Mixed</span><div class="bar-container"><div class="bar-fill" style="width: 62%;">62%</div></div></div>
-                        </div>
-                        <div class="alert alert-info mt-3">
-                            <i class="fas fa-info-circle me-2"></i>
-                            <strong>Presentation Tip:</strong> Frame as "perceptions of fairness varied across respondent backgrounds" rather than specific group comparisons.
-                        </div>
+                        <p id="tableInfo" class="text-muted small mt-2">Loading data...</p>
                     </div>
-                </div>
-
-                <!-- Raw Data -->
-                <div class="tab-pane fade" id="responses">
-                    <div class="table-responsive">
-                        <table class="table table-custom">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Date</th>
-                                    <th>University</th>
-                                    <th>Field</th>
-                                    <th>Year</th>
-                                    <th>Illness Exp.</th>
-                                    <th>Age</th>
-                                    <th>Gender</th>
-                                    <th>Trust</th>
-                                    <th>Scenario</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="responseTable">
-                                <tr><td colspan="12" class="text-center text-muted">Loading survey responses...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <p id="tableInfo" class="text-muted small mt-2">Loading data...</p>
                 </div>
 
                 <!-- Details Modal -->
@@ -460,600 +690,1322 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Simple authentication
-        const VALID_USER = 'srka2026URSA';
-        const VALID_PASS = 'saanvirocks!@';
+        // PHP API configuration
+        const API_BASE = 'php/api/admin.php';
         
         // Check if already logged in
         if (sessionStorage.getItem('adminAuth') === 'true') {
             showDashboard();
         }
         
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            const user = document.getElementById('username').value;
-            const pass = document.getElementById('password').value;
+            const email = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
             
-            if (user === VALID_USER && pass === VALID_PASS) {
-                sessionStorage.setItem('adminAuth', 'true');
-                showDashboard();
-            } else {
+            const btn = this.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+            
+            try {
+                const response = await fetch(API_BASE + '?action=login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Store session info
+                    sessionStorage.setItem('adminAuth', 'true');
+                    sessionStorage.setItem('adminSession', result.session_id);
+                    sessionStorage.setItem('adminEmail', result.email);
+                    showDashboard();
+                } else {
+                    document.getElementById('loginError').style.display = 'block';
+                    btn.disabled = false;
+                    btn.innerHTML = 'Login';
+                }
+            } catch (error) {
+                console.error('Login error:', error);
                 document.getElementById('loginError').style.display = 'block';
+                btn.disabled = false;
+                btn.innerHTML = 'Login';
             }
         });
         
-        async function showDashboard() {
-            document.getElementById('loginSection').style.display = 'none';
-            document.getElementById('dashboardSection').style.display = 'block';
+        // PHP API helper functions
+        async function apiCall(action, options = {}) {
+            const sessionId = sessionStorage.getItem('adminSession');
+            const url = `${API_BASE}?action=${action}`;
             
-            // Load real data
-            await loadDashboardData();
-
-            // React to filters changing
-            if (!window.__adminFiltersSetup) {
-                const filterSelectors = [
-                    'filterUniversity',
-                    'filterField',
-                    'filterYear',
-                    'filterAge',
-                    'filterIllness',
-                    'filterAI',
-                    'filterGender',
-                    'filterAncestry',
-                    'filterStatus',
-                    'filterStartDate',
-                    'filterEndDate'
-                ];
-                filterSelectors.forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.addEventListener('change', () => loadDashboardData());
-                });
-
-                const resetBtn = document.getElementById('resetFiltersBtn');
-                if (resetBtn) {
-                    resetBtn.addEventListener('click', () => {
-                        filterSelectors.forEach(id => {
-                            const el = document.getElementById(id);
-                            if (!el) return;
-                            if (el.tagName === 'SELECT' || el.tagName === 'INPUT') {
-                                el.value = '';
+            const response = await fetch(url, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(sessionId ? { 'Authorization': `Bearer ${sessionId}` } : {})
+                }
+            });
+            
+            const result = await response.json();
+            if (!result.success && response.status === 401) {
+                // Session expired
+                sessionStorage.clear();
+                window.location.reload();
+            }
+            return result;
+        }
+        
+        async function getParticipants(filters = {}) {
+            console.log('[DEBUG] getParticipants: Starting with filters:', filters);
+            const params = new URLSearchParams(filters);
+            const url = `${API_BASE}?action=participants&${params}`;
+            const sessionId = sessionStorage.getItem('adminSession');
+            console.log('[DEBUG] getParticipants: Session ID:', sessionId);
+            console.log('[DEBUG] getParticipants: Fetching URL:', url);
+            
+            const fetchOptions = {
+                method: 'GET',
+                headers: {}
+            };
+            
+            // Only add Authorization header if session exists
+            if (sessionId) {
+                fetchOptions.headers['Authorization'] = `Bearer ${sessionId}`;
+            }
+            
+            const response = await fetch(url, fetchOptions);
+            console.log('[DEBUG] getParticipants: Response status:', response.status);
+            const result = await response.json();
+            console.log('[DEBUG] getParticipants: Raw result:', result);
+            return result;
+        }
+        
+        // ============================================
+        // SAFE RENDERING HELPERS FOR ARRAY FIELDS
+        // ============================================
+        
+        // Field name mappings: JS name -> Database name
+        const FIELD_MAPPINGS = {
+            'awareness': 'aware_ai',
+            'comfort': 'comfort_score',
+            'trust': 'trust_ai',
+            'top_concerns': 'concerns',
+            'preferred_safeguards': 'safeguards',
+            'ai_performance': 'bias_belief',
+            'created_at': 'submitted_at'
+        };
+        
+        // Get actual field name from mapped name
+        function getFieldName(field) {
+            return FIELD_MAPPINGS[field] || field;
+        }
+        
+        // Safely get value from participant object, handling arrays and nulls
+        function getParticipantValue(participant, field) {
+            const actualField = getFieldName(field);
+            let value = participant[actualField];
+            
+            // Handle null/undefined
+            if (value === null || value === undefined) {
+                return '';
+            }
+            
+            // Handle arrays (JSON decoded fields like ancestry, field_of_study, concerns, safeguards)
+            if (Array.isArray(value)) {
+                if (value.length === 0) {
+                    return '';
+                }
+                return value.join(', ');
+            }
+            
+            return String(value);
+        }
+        
+        // Safe rendering for table cells - handles arrays and long text
+        function renderTableCell(value, maxLength = 20) {
+            if (value === null || value === undefined) {
+                return '-';
+            }
+            
+            // Handle arrays
+            if (Array.isArray(value)) {
+                if (value.length === 0) {
+                    return '-';
+                }
+                const str = value.join(', ');
+                return str.length > maxLength ? str.substring(0, maxLength) + '...' : str;
+            }
+            
+            // Handle strings
+            const str = String(value);
+            if (str === '' || str === 'null' || str === 'undefined') {
+                return '-';
+            }
+            return str.length > maxLength ? str.substring(0, maxLength) + '...' : str;
+        }
+        
+        // Safe rendering for detail modal - handles arrays with proper formatting
+        function renderDetailValue(value) {
+            if (value === null || value === undefined) {
+                return '-';
+            }
+            
+            // Handle arrays
+            if (Array.isArray(value)) {
+                if (value.length === 0) {
+                    return '-';
+                }
+                return value.map(v => escapeHtml(String(v))).join('<br>');
+            }
+            
+            // Handle strings
+            const str = String(value);
+            if (str === '' || str === 'null' || str === 'undefined') {
+                return '-';
+            }
+            return escapeHtml(str);
+        }
+        
+        // Safe distribution helper for chart data - handles arrays properly
+        function getSafeDistribution(participants, field) {
+            const counts = {};
+            const actualField = getFieldName(field);
+            
+            participants.forEach(p => {
+                let value = p[actualField];
+                
+                // Handle null/undefined/empty
+                if (value === null || value === undefined || value === '') {
+                    value = 'Not answered';
+                }
+                // Handle arrays (JSON decoded fields)
+                else if (Array.isArray(value)) {
+                    if (value.length === 0) {
+                        value = 'Not answered';
+                    } else {
+                        // Split array values into individual counts
+                        value.forEach(v => {
+                            const trimmed = String(v).trim();
+                            if (trimmed) {
+                                counts[trimmed] = (counts[trimmed] || 0) + 1;
                             }
                         });
-                        loadDashboardData();
+                        return; // Skip the normal counting below
+                    }
+                }
+                // Handle comma-separated strings (legacy data)
+                else if (typeof value === 'string' && value.includes(',')) {
+                    value.split(',').forEach(v => {
+                        const trimmed = v.trim();
+                        if (trimmed) {
+                            counts[trimmed] = (counts[trimmed] || 0) + 1;
+                        }
                     });
+                    return; // Skip the normal counting below
                 }
-
-                window.__adminFiltersSetup = true;
+                else {
+                    value = String(value);
+                }
+                
+                counts[value] = (counts[value] || 0) + 1;
+            });
+            
+            // Sort by count descending
+            return Object.entries(counts)
+                .sort((a, b) => b[1] - a[1])
+                .reduce((obj, [k, v]) => ({ ...obj, [k]: v }), {});
+        }
+        
+        // Safe value getter for cross-group comparisons
+        function getParticipantFieldValue(participant, field) {
+            const actualField = getFieldName(field);
+            let value = participant[actualField];
+            
+            // Handle arrays - return first value or join
+            if (Array.isArray(value)) {
+                return value.length > 0 ? value[0] : 'Unknown';
+            }
+            
+            // Handle null/undefined
+            if (value === null || value === undefined || value === '') {
+                return 'Not answered';
+            }
+            
+            return String(value);
+        }
+        
+        // Filter and search variables
+        let currentFilters = {
+            search: '',
+            university: '',
+            scenario_decision: '',
+            limit: 25,
+            page: 1
+        };
+        
+        // Filter responses based on search and dropdowns
+        async function filterResponses() {
+            currentFilters.search = document.getElementById('searchInput')?.value || '';
+            currentFilters.university = document.getElementById('universityFilter')?.value || '';
+            currentFilters.scenario_decision = document.getElementById('scenarioFilter')?.value || '';
+            currentFilters.page = 1;
+            
+            await loadDashboardData();
+        }
+        
+        // Change pagination limit
+        async function changeLimit() {
+            currentFilters.limit = parseInt(document.getElementById('limitSelect')?.value || 25);
+            currentFilters.page = 1;
+            
+            await loadDashboardData();
+        }
+        
+        // Export to CSV
+        async function exportToCSV() {
+            try {
+                // Show loading state
+                const btn = document.querySelector('button[onclick="exportToCSV()"]');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exporting...';
+                btn.disabled = true;
+                
+                const result = await apiCall('export');
+                
+                if (result.success && result.data) {
+                    // Create and download CSV
+                    const csvContent = result.data;
+                    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                    const link = document.createElement('a');
+                    const timestamp = new Date().toISOString().split('T')[0];
+                    link.href = URL.createObjectURL(blob);
+                    link.download = `survey_responses_${timestamp}.csv`;
+                    link.click();
+                } else {
+                    alert('Export failed: ' + (result.message || 'Unknown error'));
+                }
+                
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Export failed. Please try again.');
+                const btn = document.querySelector('button[onclick="exportToCSV()"]');
+                btn.innerHTML = '<i class="fas fa-download me-1"></i> Export CSV';
+                btn.disabled = false;
             }
         }
         
-        function getActiveFilters() {
-            return {
-                university: document.getElementById('filterUniversity')?.value || '',
-                field: document.getElementById('filterField')?.value || '',
-                year: document.getElementById('filterYear')?.value || '',
-                age: document.getElementById('filterAge')?.value || '',
-                illness: document.getElementById('filterIllness')?.value || '',
-                ai: document.getElementById('filterAI')?.value || '',
-                gender: document.getElementById('filterGender')?.value || '',
-                ancestry: document.getElementById('filterAncestry')?.value || '',
-                status: document.getElementById('filterStatus')?.value || '',
-                startDate: document.getElementById('filterStartDate')?.value || '',
-                endDate: document.getElementById('filterEndDate')?.value || ''
-            };
+        // Export all data as CSV (for header button)
+        async function exportCSV() {
+            await exportToCSV();
         }
-
-        function applyFilters(participants, filters, ancestryMap = {}) {
-            if (!Array.isArray(participants)) return [];
-            const fieldKeywords = {
-                health: ['health'],
-                cs: ['computer', 'engineering'],
-                social: ['social'],
-                business: ['business', 'economics'],
-                humanities: ['humanities'],
-                other: ['other', 'natural']
-            };
-
-            return participants.filter(p => {
-                if (filters.university) {
-                    if ((p.university || '').toLowerCase() !== filters.university.toLowerCase()) return false;
-                }
-                if (filters.year) {
-                    if ((p.year || '').toLowerCase() !== filters.year.toLowerCase() &&
-                        (p.year_other || '').toLowerCase() !== filters.year.toLowerCase()) return false;
-                }
-                if (filters.age) {
-                    if ((p.age_group || '').toLowerCase() !== filters.age.toLowerCase()) return false;
-                }
-                if (filters.illness) {
-                    if ((p.illness_experience || '').toLowerCase() !== filters.illness.toLowerCase()) return false;
-                }
-                if (filters.ai) {
-                    if ((p.ai_familiarity || '').toString().toLowerCase() !== filters.ai.toLowerCase()) return false;
-                }
-                if (filters.gender) {
-                    if ((p.gender || '').toLowerCase() !== filters.gender.toLowerCase()) return false;
-                }
-                if (filters.ancestry) {
-                    const myAncestry = (ancestryMap[p.id] || []).map(a => a.toLowerCase());
-                    if (!myAncestry.includes(filters.ancestry.toLowerCase())) return false;
-                }
-                if (filters.field) {
-                    const field = (p.field_of_study || p.field_other || '').toLowerCase();
-                    const keywords = fieldKeywords[filters.field] || [filters.field];
-                    const matches = keywords.some(k => field.includes(k));
-                    if (!matches) return false;
-                }
-                if (filters.status) {
-                    const isComplete = DataSystem.isRecordCompleted(p);
-                    if (filters.status === 'complete' && !isComplete) return false;
-                    if (filters.status === 'incomplete' && isComplete) return false;
-                }
-
-                if (filters.startDate || filters.endDate) {
-                    const created = p.created_at ? p.created_at.split('T')[0] : '';
-                    if (filters.startDate && created < filters.startDate) return false;
-                    if (filters.endDate && created > filters.endDate) return false;
-                }
-
-                return true;
-            });
-        }
-
-        async function loadDashboardData() {
+        
+        // Export to Excel
+        async function exportExcel() {
             try {
-                await DataSystem.initialize();
-                console.log('[Admin] DataSystem initialized');
-                const statusEl = document.getElementById('dataStatus');
-                if (statusEl) {
-                    statusEl.style.display = 'block';
-                    statusEl.className = 'alert alert-success';
-                    statusEl.innerHTML = '<strong>Data status:</strong> Data system initialized.';
+                const btn = document.querySelector('button[onclick="exportExcel()"]');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exporting...';
+                btn.disabled = true;
+                
+                const result = await apiCall('export');
+                
+                if (result.success && result.data) {
+                    // Convert CSV to Excel format (simple tab-separated)
+                    const tsvContent = result.data.replace(/,/g, '\t');
+                    const blob = new Blob([tsvContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+                    const link = document.createElement('a');
+                    const timestamp = new Date().toISOString().split('T')[0];
+                    link.href = URL.createObjectURL(blob);
+                    link.download = `survey_responses_${timestamp}.xls`;
+                    link.click();
+                } else {
+                    alert('Export failed: ' + (result.message || 'Unknown error'));
                 }
-
-                const allParticipants = await DataSystem.getAllParticipants();
-                const filters = getActiveFilters();
-
-                // Build ancestry lookup for filtering
-                const ancestryRecords = await DataSystem.getAllAncestryRecords();
-                const ancestryMap = ancestryRecords.reduce((acc, rec) => {
-                    if (!acc[rec.participant_id]) acc[rec.participant_id] = [];
-                    acc[rec.participant_id].push(rec.ancestry);
-                    return acc;
-                }, {});
-
-                const participants = applyFilters(allParticipants, filters, ancestryMap);
-                const completedParticipants = participants.filter(DataSystem.isRecordCompleted);
-
-                const totalFiltered = participants.length;
-                const completedCount = completedParticipants.length;
-                const completionRate = totalFiltered > 0 ? Math.round((completedCount / totalFiltered) * 100) : 0;
-
-                // Compute average duration for completed (ms -> seconds)
-                const durations = completedParticipants
-                    .map(p => Number(p.duration))
-                    .filter(n => !Number.isNaN(n) && n > 0);
-                const avgDuration = durations.length > 0
-                    ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length / 1000)
-                    : 0;
-
-                const today = new Date().toISOString().split('T')[0];
-                const todayCount = completedParticipants.filter(p => p.created_at && p.created_at.startsWith(today)).length;
-
-                // Summary stats
-                const universities = new Set(participants
-                    .map(p => (p.university === 'other' ? p.university_other : p.university) || '')
-                    .map(s => s.toString().trim())
-                    .filter(Boolean)
-                );
-
-                const universityCounts = participants.reduce((acc, p) => {
-                    const key = ((p.university === 'other' ? p.university_other : p.university) || '').toString().trim();
-                    if (!key) return acc;
-                    acc[key] = (acc[key] || 0) + 1;
-                    return acc;
-                }, {});
-
-                const topUniversity = Object.entries(universityCounts)
-                    .sort((a, b) => b[1] - a[1])[0]?.[0] || '--';
-
-                const fieldCounts = participants.reduce((acc, p) => {
-                    const key = ((p.field_of_study || p.field_other) || '').toString().trim();
-                    if (!key) return acc;
-                    acc[key] = (acc[key] || 0) + 1;
-                    return acc;
-                }, {});
-
-                const commonField = Object.entries(fieldCounts)
-                    .sort((a, b) => b[1] - a[1])[0]?.[0] || '--';
-
-                const aiScores = participants
-                    .map(p => Number(p.ai_familiarity))
-                    .filter(n => !Number.isNaN(n) && n > 0);
-                const avgFamiliarity = aiScores.length
-                    ? (aiScores.reduce((a, b) => a + b, 0) / aiScores.length).toFixed(1)
-                    : '--';
-
-                const illnessCount = participants.filter(p => (p.illness_experience || '').toString().toLowerCase().includes('yes')).length;
-                const illnessPct = totalFiltered ? Math.round((illnessCount / totalFiltered) * 100) : 0;
-
-                // Render dashboard (safe, per-element)
-                try {
-                    function safeText(id, value) {
-                        const el = document.getElementById(id);
-                        if (el) el.textContent = value;
-                    }
-
-                    safeText('totalResponses', totalFiltered || '--');
-                    safeText('completeRate', totalFiltered ? `${completionRate}%` : '--');
-                    safeText('avgTime', totalFiltered ? `${avgDuration}s` : '--');
-                    safeText('todayCount', totalFiltered ? todayCount : '--');
-                    safeText('completedResponses', completedCount || '--');
-                    safeText('universitiesCount', universities.size || '--');
-                    safeText('avgFamiliarity', avgFamiliarity);
-                    safeText('illnessPct', totalFiltered ? `${illnessPct}%` : '--');
-                    safeText('topUniversity', topUniversity);
-                    safeText('commonField', commonField);
-
-                    const insightEl = document.getElementById('insightText');
-                    if (insightEl) {
-                        if (totalFiltered === 0) {
-                            insightEl.style.display = 'none';
-                        } else {
-                            insightEl.style.display = 'block';
-                            insightEl.innerHTML = `<strong>Insight:</strong> Based on ${totalFiltered} responses, <strong>${topUniversity}</strong> is the most represented university and <strong>${commonField}</strong> is the most common field of study.`;
-                        }
-                    }
-
-                    const tableInfo = document.getElementById('tableInfo');
-                    if (tableInfo) {
-                        if (totalFiltered === 0) {
-                            tableInfo.textContent = 'No responses match the current filters.';
-                        } else if (filters.university || filters.field || filters.illness || filters.ai || filters.gender || filters.status) {
-                            tableInfo.textContent = `Showing ${totalFiltered} responses (filtered from ${allParticipants.length} total).`;
-                        } else {
-                            tableInfo.textContent = `Showing ${totalFiltered} responses (all stored participants).`;
-                        }
-                    }
-
-                    await updateAdminCharts(completedParticipants.length > 0 ? completedParticipants : participants);
-                    await loadRawDataTable(participants);
-                } catch (renderError) {
-                    console.error('Error rendering dashboard:', renderError);
-                }
-
-                // Refresh periodically so new submissions appear without reload
-                if (!window.__adminRefreshInterval) {
-                    window.__adminRefreshInterval = setInterval(async () => {
-                        await loadDashboardData();
-                    }, 5000);
-                }
-
+                
+                btn.innerHTML = originalText;
+                btn.disabled = false;
             } catch (error) {
-                console.error('Error loading data:', error);
-
-                const statusEl = document.getElementById('dataStatus');
-                if (statusEl) {
-                    statusEl.style.display = 'block';
-                    statusEl.className = 'alert alert-danger';
-                    statusEl.innerHTML = `<strong>Data status:</strong> Error loading data (<code>${error?.message || error}</code>).`;
-                }
-
-                // Show placeholders on error (guard against missing elements)
-                function safeText(id, value) {
-                    const el = document.getElementById(id);
-                    if (el) el.textContent = value;
-                }
-                safeText('totalResponses', '--');
-                safeText('completeRate', '--');
-                safeText('avgTime', '--');
-                safeText('todayCount', '--');
-
-                // Replace chart percentages with --%
-                document.querySelectorAll('.bar-fill').forEach(bar => {
-                    const text = bar.textContent;
-                    if (text.match(/\d+%/)) {
-                        bar.textContent = '--%';
-                        bar.style.width = '0%';
-                    }
-                });
+                console.error('Export error:', error);
+                alert('Export failed. Please try again.');
+                const btn = document.querySelector('button[onclick="exportExcel()"]');
+                btn.innerHTML = '<i class="fas fa-file-excel me-2"></i> Export Excel';
+                btn.disabled = false;
             }
         }
         
-        function buildChartMapping(distribution, labelMap = {}) {
-            const mapping = {};
-            for (const [key, stats] of Object.entries(distribution || {})) {
-                const label = labelMap[key] || key;
-                mapping[label] = {
-                    percentage: stats.percentage || 0,
-                    count: stats.count || 0
-                };
-            }
-            return mapping;
-        }
-
-        function updateBarChart(container, mapping) {
-            if (!container) return;
-            const items = container.querySelectorAll('.bar-item');
-            items.forEach(item => {
-                const labelEl = item.querySelector('.bar-label');
-                const fillEl = item.querySelector('.bar-fill');
-                if (!labelEl || !fillEl) return;
-                const label = labelEl.textContent.trim();
-                const entry = mapping[label] || { percentage: 0, count: 0 };
-                const value = entry.percentage;
-                const count = entry.count;
-                fillEl.style.width = value + '%';
-                fillEl.textContent = value + '%';
-                if (count !== undefined && count !== null) {
-                    fillEl.title = `${count} responses (${value}%)`;
-                }
-            });
-        }
-
-        async function updateAdminCharts(participants = null) {
-            if (!participants) {
-                participants = await DataSystem.getCompletedParticipants();
-                if (!participants || participants.length === 0) {
-                    participants = await DataSystem.getAllParticipants();
-                }
-            }
-
-            const total = participants.length;
-
-            // Scenario decision (build distribution directly to avoid relying on completed index)
-            const scenarioCounts = {};
-            participants.forEach(p => {
-                const key = p.scenario_decision || 'Unknown';
-                scenarioCounts[key] = (scenarioCounts[key] || 0) + 1;
-            });
-
-            const scenarioDist = {};
-            for (const [key, count] of Object.entries(scenarioCounts)) {
-                scenarioDist[key] = { count, percentage: total ? Math.round((count / total) * 100) : 0 };
-            }
-
-            const scenarioMap = buildChartMapping(scenarioDist, {
-                'Yes, but only with safeguards': 'Yes w/ Safeguards'
-            });
-            updateBarChart(document.querySelector('#overview .bar-chart'), scenarioMap);
-
-            // Trust vs Bias (based on survey questions)
-            const biasBeliefCount = participants.filter(p => (p.bias_belief || '').toString().toLowerCase().startsWith('y')).length;
-            const biasTestingCount = participants.filter(p => Number(p.bias_importance) >= 4).length;
-
-            const biasMap = {
-                'Believe Bias Possible': total ? Math.round((biasBeliefCount / total) * 100) : 0,
-                'Bias Testing Important': total ? Math.round((biasTestingCount / total) * 100) : 0
-            };
-
-            const trustChart = document.querySelectorAll('#overview .bar-chart')[1];
-            updateBarChart(trustChart, biasMap);
-        }
-
-        async function loadRawDataTable(participants = null) {
-            try {
-                const data = Array.isArray(participants) && participants.length > 0
-                    ? participants.slice(0, 100)
-                    : await DataSystem.getAllParticipants();
-
-                const tbody = document.getElementById('responseTable');
-
-                if (!tbody) {
-                    console.warn('No response table element found.');
-                    return;
-                }
-
-                if (!data || data.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted">No data yet</td></tr>';
-                    const tableInfo = document.getElementById('tableInfo');
-                    if (tableInfo) tableInfo.textContent = 'No responses yet.';
-                    return;
-                }
-
-                tbody.innerHTML = data.map(p => {
-                    const completed = DataSystem.isRecordCompleted(p) ? 'Complete' : 'Incomplete';
-                    return `
-                    <tr>
-                        <td>${p.id}</td>
-                        <td>${p.created_at ? p.created_at.split('T')[0] : ''}</td>
-                        <td>${p.university || p.university_other || ''}</td>
-                        <td>${p.field_of_study || p.field_other || ''}</td>
-                        <td>${p.year || ''}</td>
-                        <td>${p.illness_experience || ''}</td>
-                        <td>${p.age_group || ''}</td>
-                        <td>${p.gender || p.gender_other || ''}</td>
-                        <td>${p.trust_ai || ''}</td>
-                        <td>${p.scenario_decision ? p.scenario_decision.substring(0, 15) + (p.scenario_decision.length > 15 ? '...' : '') : ''}</td>
-                        <td><span class="badge ${completed === 'Complete' ? 'bg-success' : 'bg-warning'}">${completed}</span></td>
-                        <td><button class="btn btn-sm btn-outline-primary" onclick="viewParticipantDetails(${p.id})"><i class="fas fa-eye"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="deleteParticipantRow(${p.id})"><i class="fas fa-trash"></i></button></td>
-                    </tr>
-                    `;
-                }).join('');
-
-                const tableInfo = document.getElementById('tableInfo');
-                if (tableInfo) tableInfo.textContent = `Showing ${data.length} responses (latest ${data.length})`;
-            } catch (error) {
-                console.error('Error loading table:', error);
-            }
-        }
-
-        async function deleteParticipantRow(id) {
-            if (!confirm('Delete this response and all associated answers? This cannot be undone.')) return;
-            try {
-                await DataSystem.initialize();
-                const numericId = Number(id);
-                await DataSystem.deleteParticipantData(numericId);
-                await loadDashboardData();
-            } catch (error) {
-                console.error('Error deleting participant:', error);
-                alert('Could not delete the response. Please try again.');
-            }
+        function showDashboard() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboardSection').style.display = 'block';
+            loadDashboardData();
         }
         
-        // View participant details in modal
-        async function viewParticipantDetails(id) {
-            try {
-                await DataSystem.initialize();
-                const allParticipants = await DataSystem.getAllParticipants();
-                const participant = allParticipants.find(p => p.id === Number(id));
-                
-                if (!participant) {
-                    alert('Participant not found');
-                    return;
-                }
-                
-                // Get related data
-                const ancestry = await DataSystem.getParticipantAncestry(Number(id));
-                const concernsRaw = await DataSystem.getParticipantConcerns(Number(id));
-                const concerns = concernsRaw || [];
-                const safeguardsRaw = await DataSystem.getParticipantSafeguards(Number(id));
-                const safeguards = safeguardsRaw || [];
-                
-                const details = `
-                    <h5>Survey Response #${participant.id}</h5>
-                    <p class="text-muted">Submitted: ${participant.created_at || 'N/A'}</p>
-                    
-                    <h6 class="mt-3">Background</h6>
-                    <table class="table table-sm table-bordered">
-                        <tr><td><strong>University</strong></td><td>${participant.university || participant.university_other || 'N/A'}</td></tr>
-                        <tr><td><strong>Field of Study</strong></td><td>${participant.field_of_study || participant.field_other || 'N/A'}</td></tr>
-                        <tr><td><strong>Year</strong></td><td>${participant.year || 'N/A'}</td></tr>
-                        <tr><td><strong>Age Group</strong></td><td>${participant.age_group || 'N/A'}</td></tr>
-                        <tr><td><strong>Gender</strong></td><td>${participant.gender || participant.gender_other || 'N/A'}</td></tr>
-                        <tr><td><strong>Illness Experience</strong></td><td>${participant.illness_experience || 'N/A'}</td></tr>
-                    </table>
-                    
-                    <h6 class="mt-3">AI Attitudes</h6>
-                    <table class="table table-sm table-bordered">
-                        <tr><td><strong>Aware of AI in Healthcare</strong></td><td>${participant.aware_ai || 'N/A'}</td></tr>
-                        <tr><td><strong>Trust in AI</strong></td><td>${participant.trust_ai || 'N/A'}</td></tr>
-                        <tr><td><strong>Want Doctor Verification</strong></td><td>${participant.doctor_verify || 'N/A'}</td></tr>
-                        <tr><td><strong>Believe in Bias</strong></td><td>${participant.bias_belief || 'N/A'}</td></tr>
-                        <tr><td><strong>Scenario Decision</strong></td><td>${participant.scenario_decision || 'N/A'}</td></tr>
-                    </table>
-                    
-                    <h6 class="mt-3">Open Responses</h6>
-                    <table class="table table-sm table-bordered">
-                        <tr><td><strong>Role of AI</strong></td><td>${participant.role_of_ai || 'Not provided'}</td></tr>
-                        <tr><td><strong>Preferred Safeguards</strong></td><td>${participant.safeguards_open || 'Not provided'}</td></tr>
-                    </table>
-                    
-                    <h6 class="mt-3">Multi-Select</h6>
-                    <table class="table table-sm table-bordered">
-                        <tr><td><strong>Ancestry</strong></td><td>${ancestry && ancestry.length > 0 ? ancestry.join(', ') : 'Not selected'}</td></tr>
-                        <tr><td><strong>Concerns</strong></td><td>${concerns && concerns.length > 0 ? concerns.join(', ') : 'Not selected'}</td></tr>
-                        <tr><td><strong>Safeguards</strong></td><td>${safeguards && safeguards.length > 0 ? safeguards.join(', ') : 'Not selected'}</td></tr>
-                    </table>
-                `;
-                
-                // Show in a simple alert or create a modal
-                document.getElementById('detailContent').innerHTML = details;
-                const modal = new bootstrap.Modal(document.getElementById('detailModal'));
-                modal.show();
-                
-            } catch (error) {
-                console.error('Error viewing participant:', error);
-                alert('Could not load participant details.');
-            }
-        }
-
-        async function logout() {
-            sessionStorage.removeItem('adminAuth');
+        function logout() {
+            sessionStorage.clear();
             window.location.reload();
         }
         
+        async function loadDashboardData() {
+            document.getElementById('dataStatus').style.display = 'block';
+            document.getElementById('dataStatus').innerHTML = '<strong>Data status:</strong> Loading...';
+            
+            console.log('[DEBUG] loadDashboardData: Starting to load dashboard data...');
+            
+            try {
+                // Get all filters - using correct database field names
+                const filters = {
+                    university: document.getElementById('filterUniversity')?.value || '',
+                    field_of_study: document.getElementById('filterField')?.value || '',
+                    year: document.getElementById('filterYear')?.value || '',
+                    age_group: document.getElementById('filterAge')?.value || '',
+                    illness_experience: document.getElementById('filterIllness')?.value || '',
+                    ai_familiarity: document.getElementById('filterAI')?.value || '',
+                    gender: document.getElementById('filterGender')?.value || '',
+                    ancestry: document.getElementById('filterAncestry')?.value || '',
+                    completed: document.getElementById('filterStatus')?.value || '',
+                    start_date: document.getElementById('filterStartDate')?.value || '',
+                    end_date: document.getElementById('filterEndDate')?.value || ''
+                };
+                
+                console.log('[DEBUG] loadDashboardData: Filters:', filters);
+                
+                // Fetch data - simpler approach like public page
+                console.log('[DEBUG] Fetching php/api/get-stats.php...');
+                
+                let response;
+                try {
+                    response = await fetch('php/api/get-stats.php');
+                    console.log('[DEBUG] Response status:', response.status, response.statusText);
+                } catch (fetchErr) {
+                    console.error('[DEBUG] Fetch error:', fetchErr);
+                    throw new Error('Network error: ' + fetchErr.message);
+                }
+                
+                if (!response.ok) {
+                    throw new Error('HTTP error: ' + response.status + ' ' + response.statusText);
+                }
+                
+                let result;
+                try {
+                    result = await response.json();
+                } catch (jsonErr) {
+                    const text = await response.text();
+                    console.error('[DEBUG] JSON parse error:', jsonErr);
+                    console.error('[DEBUG] Response text:', text.substring(0, 500));
+                    throw new Error('JSON parse error: ' + jsonErr.message);
+                }
+                
+                console.log('[DEBUG] get-stats.php result:', result);
+                
+                // Update stats from get-stats.php
+                if (result.success && result.data) {
+                    const stats = result.data;
+                    document.getElementById('totalResponses').textContent = stats.total_responses || 0;
+                    document.getElementById('completedResponses').textContent = stats.completed_count || 0;
+                    document.getElementById('completeRate').textContent = (stats.completion_rate || 0) + '%';
+                    document.getElementById('todayCount').textContent = stats.responses_today || 0;
+                    document.getElementById('weekCount').textContent = stats.responses_this_week || 0;
+                    document.getElementById('avgTime').textContent = (stats.avg_completion_time || 0) + 's';
+                    document.getElementById('universitiesCount').textContent = stats.universities_count || 0;
+                    document.getElementById('avgFamiliarity').textContent = stats.avg_ai_familiarity || '--';
+                    document.getElementById('illnessPct').textContent = (stats.illness_experience_pct || 0) + '%';
+                    document.getElementById('safeguardsPct').textContent = (stats.support_with_safeguards_pct || 0) + '%';
+                    
+                    // Show data status
+                    document.getElementById('dataStatus').innerHTML = '<strong>Data status:</strong> Loaded ' + stats.total_responses + ' responses';
+                } else {
+                    document.getElementById('dataStatus').innerHTML = '<strong>Data status:</strong> No data available';
+                }
+                
+                // Load participant data for charts and table
+                console.log('[DEBUG] Loading participants for charts and table...');
+                try {
+                    // Get participants for charts and table (high limit to get all data)
+                    const participantsResponse = await fetch('php/api/admin.php?action=participants&limit=500');
+                    const participantsResult = await participantsResponse.json();
+                    console.log('[DEBUG] admin.php participants result:', participantsResult);
+                    
+                    if (participantsResult.success && participantsResult.data) {
+                        // Call updateCharts with participant data for charts
+                        console.log('[DEBUG] Calling updateCharts with', participantsResult.data.length, 'participants');
+                        updateCharts(participantsResult);
+                        console.log('[DEBUG] Charts updated with participant data');
+                        
+                        // Call updateTable with participant data for raw data tab
+                        updateTable(participantsResult);
+                        console.log('[DEBUG] Table updated with participant data');
+                    } else {
+                        console.warn('[DEBUG] No participant data returned:', participantsResult);
+                    }
+                } catch (participantsErr) {
+                    console.error('[DEBUG] Error loading participants:', participantsErr);
+                }
+                
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                document.getElementById('dataStatus').innerHTML = '<strong>Data status:</strong> Error loading data';
+            }
+        }
+        
+        function updateStats(stats) {
+            if (!stats) return;
+            document.getElementById('totalResponses').textContent = stats.total_responses || 0;
+            document.getElementById('completedResponses').textContent = stats.completed_count || 0;
+            document.getElementById('completeRate').textContent = stats.completion_rate || '0%';
+            document.getElementById('todayCount').textContent = stats.responses_today || 0;
+            document.getElementById('weekCount').textContent = stats.responses_this_week || 0;
+            document.getElementById('avgTime').textContent = (stats.avg_completion_time || 0) + 's';
+            document.getElementById('universitiesCount').textContent = stats.universities_count || 0;
+            document.getElementById('avgFamiliarity').textContent = stats.avg_ai_familiarity || '--';
+            document.getElementById('illnessPct').textContent = stats.illness_experience_pct || '0%';
+            document.getElementById('safeguardsPct').textContent = stats.support_with_safeguards_pct || '0%';
+        }
+        
+        function updateCharts(data) {
+            console.log('[DEBUG] updateCharts: Received data:', data);
+            console.log('[DEBUG] updateCharts: data.data exists:', !!data?.data);
+            console.log('[DEBUG] updateCharts: data.data length:', data?.data?.length);
+            
+            // Clear existing charts
+            const chartIds = [
+                'chartUniversity', 'chartField', 'chartYear', 'chartAge', 'chartGender', 'chartAncestry',
+                'chartIllness', 'chartAIFamiliarity', 'chartAwareness', 'chartComfort', 'chartTrust',
+                'chartDoctorVerify', 'chartAIPerformance', 'chartBiasImportance', 'chartTopConcerns',
+                'chartPreferredSafeguards', 'chartDisclosurePreference', 'chartScenarioDecision',
+                'chartCrossIllnessTrust', 'chartCrossIllnessScenario', 'chartCrossFieldTrust',
+                'chartCrossFieldScenario', 'chartCrossAncestryBias', 'chartCrossAIFamiliarity'
+            ];
+            
+            // Check which containers exist
+            chartIds.forEach(id => {
+                const el = document.getElementById(id);
+                console.log(`[DEBUG] updateCharts: Container '${id}' exists:`, !!el);
+                if (el) el.innerHTML = '';
+            });
+            
+            if (!data || !data.data || data.data.length === 0) {
+                console.log('[DEBUG] updateCharts: No data - showing empty message');
+                chartIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.innerHTML = '<p class="text-muted p-3">No data available</p>';
+                });
+                return;
+            }
+            
+            const participants = data.data;
+            console.log('[DEBUG] updateCharts: Processing', participants.length, 'participants');
+            
+            // Store globally for Open Responses tab
+            window.adminParticipants = participants;
+            
+            try {
+                // Section 1: Participant Background Charts
+                // University → horizontal bar
+                try { createBarChart('chartUniversity', getSafeDistribution(participants, 'university'), 'University'); } catch(e) { console.error('[DEBUG] chartUniversity failed:', e); }
+                // Field of Study → horizontal bar
+                try { createBarChart('chartField', getSafeDistribution(participants, 'field_of_study'), 'Field'); } catch(e) { console.error('[DEBUG] chartField failed:', e); }
+                // Year of Study → vertical bar
+                try { createVerticalBarChart('chartYear', getSafeDistribution(participants, 'year'), 'Year'); } catch(e) { console.error('[DEBUG] chartYear failed:', e); }
+                // Age Group → vertical bar
+                try { createVerticalBarChart('chartAge', getSafeDistribution(participants, 'age_group'), 'Age'); } catch(e) { console.error('[DEBUG] chartAge failed:', e); }
+                // Gender → donut
+                try { createDonutChart('chartGender', getSafeDistribution(participants, 'gender'), 'Gender', participants.length); } catch(e) { console.error('[DEBUG] chartGender failed:', e); }
+                // Ancestry → horizontal bar
+                try { createBarChart('chartAncestry', getSafeDistribution(participants, 'ancestry'), 'Ancestry'); } catch(e) { console.error('[DEBUG] chartAncestry failed:', e); }
+                // Illness Experience → donut
+                try { createDonutChart('chartIllness', getSafeDistribution(participants, 'illness_experience'), 'Illness', participants.length); } catch(e) { console.error('[DEBUG] chartIllness failed:', e); }
+                // AI Familiarity → vertical bar
+                try { createVerticalBarChart('chartAIFamiliarity', getSafeDistribution(participants, 'ai_familiarity'), 'AI Familiarity'); } catch(e) { console.error('[DEBUG] chartAIFamiliarity failed:', e); }
+                
+                // Section 2: Attitudes Toward AI in Cancer Diagnosis
+                // Awareness → donut chart
+                try { createDonutChart('chartAwareness', getSafeDistribution(participants, 'aware_ai'), 'Awareness', participants.length); } catch(e) { console.error('[DEBUG] chartAwareness failed:', e); }
+                // Comfort → horizontal bar (Likert style)
+                try { createBarChart('chartComfort', getSafeDistribution(participants, 'comfort_score'), 'Comfort'); } catch(e) { console.error('[DEBUG] chartComfort failed:', e); }
+                // Trust → donut chart
+                try { createDonutChart('chartTrust', getSafeDistribution(participants, 'trust_ai'), 'Trust', participants.length); } catch(e) { console.error('[DEBUG] chartTrust failed:', e); }
+                // Doctor verification → horizontal bar
+                try { createBarChart('chartDoctorVerify', getSafeDistribution(participants, 'doctor_verify'), 'Doctor Verify'); } catch(e) { console.error('[DEBUG] chartDoctorVerify failed:', e); }
+                
+                // Section 3: Ethical Concerns
+                // Belief AI may perform differently → donut chart
+                try { createDonutChart('chartAIPerformance', getSafeDistribution(participants, 'bias_belief'), 'AI Performance', participants.length); } catch(e) { console.error('[DEBUG] chartAIPerformance failed:', e); }
+                // Importance of bias testing → vertical bar
+                try { createVerticalBarChart('chartBiasImportance', getSafeDistribution(participants, 'bias_importance'), 'Bias Importance'); } catch(e) { console.error('[DEBUG] chartBiasImportance failed:', e); }
+                // Top concerns → horizontal ranked bar
+                try { createBarChart('chartTopConcerns', getSafeDistribution(participants, 'concerns'), 'Top Concerns'); } catch(e) { console.error('[DEBUG] chartTopConcerns failed:', e); }
+
+                // Section 4: Safeguards and Conditions for Use
+                // Preferred safeguards → horizontal bar
+                try { createBarChart('chartPreferredSafeguards', getSafeDistribution(participants, 'safeguards'), 'Preferred Safeguards'); } catch(e) { console.error('[DEBUG] chartPreferredSafeguards failed:', e); }
+                // Disclosure preference → donut chart
+                try { createDonutChart('chartDisclosurePreference', getSafeDistribution(participants, 'doctor_verify'), 'Disclosure', participants.length); } catch(e) { console.error('[DEBUG] chartDisclosurePreference failed:', e); }
+                // Scenario decision → donut chart
+                try { createDonutChart('chartScenarioDecision', getSafeDistribution(participants, 'scenario_decision'), 'Scenario', participants.length); } catch(e) { console.error('[DEBUG] chartScenarioDecision failed:', e); }
+                
+                // Section 6: Cross-Group Comparisons (using real DB field names)
+                try { createGroupedBarChart('chartCrossIllnessTrust', participants, 'illness_experience', 'trust_ai', 'Illness Experience vs Trust'); } catch(e) { console.error('[DEBUG] chartCrossIllnessTrust failed:', e); }
+                try { createGroupedBarChart('chartCrossIllnessScenario', participants, 'illness_experience', 'scenario_decision', 'Illness Experience vs Scenario'); } catch(e) { console.error('[DEBUG] chartCrossIllnessScenario failed:', e); }
+                try { createGroupedBarChart('chartCrossFieldTrust', participants, 'field_of_study', 'trust_ai', 'Field of Study vs Trust'); } catch(e) { console.error('[DEBUG] chartCrossFieldTrust failed:', e); }
+                try { createGroupedBarChart('chartCrossFieldScenario', participants, 'field_of_study', 'scenario_decision', 'Field of Study vs Scenario'); } catch(e) { console.error('[DEBUG] chartCrossFieldScenario failed:', e); }
+                try { createGroupedBarChart('chartCrossAncestryBias', participants, 'ancestry', 'bias_importance', 'Ancestry vs Bias'); } catch(e) { console.error('[DEBUG] chartCrossAncestryBias failed:', e); }
+                try { createGroupedBarChart('chartCrossAIFamiliarity', participants, 'ai_familiarity', 'comfort_score', 'AI Familiarity vs Comfort'); } catch(e) { console.error('[DEBUG] chartCrossAIFamiliarity failed:', e); }
+                
+                // Update cross-group insights
+                try { updateCrossGroupInsights(); } catch(e) { console.error('[DEBUG] updateCrossGroupInsights failed:', e); }
+                
+                // Update open responses
+                try { updateOpenResponses(); } catch(e) { console.error('[DEBUG] updateOpenResponses failed:', e); }
+                
+                console.log('[DEBUG] updateCharts: All charts rendered successfully');
+            } catch (error) {
+                console.error('[DEBUG] updateCharts: Error rendering charts:', error);
+            }
+        }
+        
+        function getDistribution(participants, field) {
+            const counts = {};
+            participants.forEach(p => {
+                let value = p[field];
+                if (value === null || value === undefined || value === '') {
+                    value = 'Not answered';
+                }
+                // Handle multi-select fields
+                if (typeof value === 'string' && value.includes(',')) {
+                    value.split(',').forEach(v => {
+                        const trimmed = v.trim();
+                        counts[trimmed] = (counts[trimmed] || 0) + 1;
+                    });
+                } else {
+                    counts[value] = (counts[value] || 0) + 1;
+                }
+            });
+            
+            // Sort by count descending
+            return Object.entries(counts)
+                .sort((a, b) => b[1] - a[1])
+                .reduce((obj, [k, v]) => ({ ...obj, [k]: v }), {});
+        }
+        
+        function createPieChart(elementId, data, title) {
+            const container = document.getElementById(elementId);
+            if (!container) return;
+            
+            const entries = Object.entries(data);
+            console.log(`[DEBUG] createPieChart '${elementId}':`, data, 'entries:', entries.length);
+            
+            if (entries.length === 0) {
+                container.innerHTML = '<p class="text-muted p-3">No data</p>';
+                return;
+            }
+            
+            const total = entries.reduce((sum, [_, count]) => sum + count, 0);
+            
+            let html = '<div class="chart-wrapper">';
+            entries.forEach(([label, count], index) => {
+                const percentage = ((count / total) * 100).toFixed(1);
+                const colorClass = `color-${index % 10}`; // Use gradient classes
+                html += `
+                    <div class="chart-row">
+                        <div class="chart-label" title="${label}">${label.length > 20 ? label.substring(0, 20) + '...' : label}</div>
+                        <div class="chart-bar-container">
+                            <div class="chart-bar ${colorClass}" style="width: ${percentage}%;">${count} (${percentage}%)</div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+        
+        function createBarChart(elementId, data, title) {
+            const container = document.getElementById(elementId);
+            if (!container) return;
+            
+            console.log(`[DEBUG] createBarChart '${elementId}':`, data);
+            
+            const entries = Object.entries(data);
+            if (entries.length === 0) {
+                container.innerHTML = '<p class="text-muted p-3">No data</p>';
+                return;
+            }
+            
+            const total = entries.reduce((sum, [_, count]) => sum + count, 0);
+            
+            let html = '<div class="chart-wrapper">';
+            entries.forEach(([label, count], index) => {
+                const percentage = ((count / total) * 100).toFixed(1);
+                const colorClass = `color-${index % 10}`; // Use gradient classes
+                html += `
+                    <div class="chart-row">
+                        <div class="chart-label" title="${label}">${label.length > 25 ? label.substring(0, 25) + '...' : label}</div>
+                        <div class="chart-bar-container">
+                            <div class="chart-bar ${colorClass}" style="width: ${percentage}%;">${count} (${percentage}%)</div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+        
+        // Donut Chart - using SVG for proper gradient support
+        function createDonutChart(elementId, data, title, totalCount) {
+            const container = document.getElementById(elementId);
+            if (!container) return;
+            
+            const entries = Object.entries(data);
+            console.log(`[DEBUG] createDonutChart '${elementId}':`, data, 'entries:', entries.length);
+            
+            if (entries.length === 0) {
+                container.innerHTML = '<p class="text-muted p-3">No data</p>';
+                return;
+            }
+            
+            // Use provided totalCount if available, otherwise sum all counts
+            const total = totalCount || entries.reduce((sum, [_, count]) => sum + count, 0);
+            const size = 200;
+            const cx = size / 2;
+            const cy = size / 2;
+            const outerRadius = 90;
+            const innerRadius = 60;
+            
+            // Generate gradient IDs and SVG paths
+            let cumulativeAngle = -90; // Start from top
+            let paths = '';
+            let gradientDefs = '';
+            
+            entries.forEach(([label, count], index) => {
+                const percent = (count / total) * 100;
+                const angle = (percent / 100) * 360;
+                const startAngle = cumulativeAngle;
+                const endAngle = cumulativeAngle + angle;
+                cumulativeAngle += angle;
+                
+                // Get gradient colors
+                const gradientStr = getGradientColor(index);
+                const colorMatch = gradientStr.match(/linear-gradient\(90deg,\s*(#\w+),\s*(#\w+)\)/);
+                const color1 = colorMatch ? colorMatch[1] : getSolidColor(index);
+                const color2 = colorMatch ? colorMatch[2] : getSolidColor(index);
+                const gradientId = `donut-grad-${elementId}-${index}`;
+                
+                // Create gradient definition
+                gradientDefs += `
+                    <linearGradient id="${gradientId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:${color1};stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:${color2};stop-opacity:1" />
+                    </linearGradient>
+                `;
+                
+                // Calculate path coordinates
+                const startRad = (startAngle * Math.PI) / 180;
+                const endRad = (endAngle * Math.PI) / 180;
+                
+                const x1Outer = cx + outerRadius * Math.cos(startRad);
+                const y1Outer = cy + outerRadius * Math.sin(startRad);
+                const x2Outer = cx + outerRadius * Math.cos(endRad);
+                const y2Outer = cy + outerRadius * Math.sin(endRad);
+                const x1Inner = cx + innerRadius * Math.cos(endRad);
+                const y1Inner = cy + innerRadius * Math.sin(endRad);
+                const x2Inner = cx + innerRadius * Math.cos(startRad);
+                const y2Inner = cy + innerRadius * Math.sin(startRad);
+                
+                const largeArcFlag = angle > 180 ? 1 : 0;
+                
+                const d = `
+                    M ${x1Outer} ${y1Outer}
+                    A ${outerRadius} ${outerRadius} 0 ${largeArcFlag} 1 ${x2Outer} ${y2Outer}
+                    L ${x1Inner} ${y1Inner}
+                    A ${innerRadius} ${innerRadius} 0 ${largeArcFlag} 0 ${x2Inner} ${y2Inner}
+                    Z
+                `;
+                
+                paths += `<path d="${d}" fill="url(#${gradientId})" stroke="#fff" stroke-width="1"/>`;
+            });
+            
+            let html = `
+                <div class="donut-chart-wrapper">
+                    <div class="donut-svg-container">
+                        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+                            <defs>${gradientDefs}</defs>
+                            ${paths}
+                            <circle cx="${cx}" cy="${cy}" r="${innerRadius - 5}" fill="white"/>
+                            <text x="${cx}" y="${cy - 5}" text-anchor="middle" class="donut-total">${total}</text>
+                            <text x="${cx}" y="${cy + 12}" text-anchor="middle" class="donut-label">Total</text>
+                        </svg>
+                    </div>
+                    <div class="donut-legend">
+            `;
+            
+            entries.forEach(([label, count], index) => {
+                const percent = ((count / total) * 100).toFixed(1);
+                const color = getGradientColor(index);
+                html += `
+                    <div class="donut-legend-item">
+                        <span class="donut-legend-color" style="background: ${color};"></span>
+                        <span class="donut-legend-label">${label}</span>
+                        <span class="donut-legend-value">${count} (${percent}%)</span>
+                    </div>
+                `;
+            });
+            
+            html += '</div></div>';
+            container.innerHTML = html;
+        }
+        
+        // Vertical Bar Chart
+        function createVerticalBarChart(elementId, data, title) {
+            const container = document.getElementById(elementId);
+            if (!container) return;
+            
+            const entries = Object.entries(data);
+            console.log(`[DEBUG] createVerticalBarChart '${elementId}':`, data, 'entries:', entries.length);
+            
+            if (entries.length === 0) {
+                container.innerHTML = '<p class="text-muted p-3">No data</p>';
+                return;
+            }
+            
+            const total = entries.reduce((sum, [_, count]) => sum + count, 0);
+            const maxCount = Math.max(...entries.map(([_, count]) => count));
+            
+            let html = '<div class="vertical-bar-wrapper">';
+            entries.forEach(([label, count], index) => {
+                const percentage = ((count / total) * 100).toFixed(1);
+                const heightPercent = (count / maxCount) * 100;
+                const colorClass = `color-${index % 10}`;
+                html += `
+                    <div class="vertical-bar-item">
+                        <div class="vertical-bar-container">
+                            <div class="vertical-bar ${colorClass}" style="height: ${heightPercent}%;"></div>
+                        </div>
+                        <div class="vertical-bar-value">${count}</div>
+                        <div class="vertical-bar-label" title="${label}">${label.length > 12 ? label.substring(0, 12) + '..' : label}</div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+        
+        // Helper function to get chart colors
+        function getChartColor(index) {
+            const colors = [
+                '#2EC4D6', '#7B4DFF', '#3B82F6', '#FF6B6B', '#4ECDC4',
+                '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8'
+            ];
+            return colors[index % colors.length];
+        }
+        
+        // Helper function to get gradient colors (for bar charts)
+        function getGradientColor(index) {
+            const gradients = [
+                'linear-gradient(90deg, #2EC4D6, #3B82F6)',
+                'linear-gradient(90deg, #7B4DFF, #9B59B6)',
+                'linear-gradient(90deg, #3B82F6, #1F3A8A)',
+                'linear-gradient(90deg, #FF6B6B, #E74C3C)',
+                'linear-gradient(90deg, #4ECDC4, #1ABC9C)',
+                'linear-gradient(90deg, #45B7D1, #3498DB)',
+                'linear-gradient(90deg, #96CEB4, #27AE60)',
+                'linear-gradient(90deg, #FFEAA7, #F39C12)',
+                'linear-gradient(90deg, #DDA0DD, #8E44AD)',
+                'linear-gradient(90deg, #98D8C8, #20BF6B)'
+            ];
+            return gradients[index % gradients.length];
+        }
+        
+        // Helper function to get solid colors (for donut/pie charts)
+        function getSolidColor(index) {
+            const colors = [
+                '#2EC4D6',
+                '#7B4DFF',
+                '#FF6B6B',
+                '#4ECDC4',
+                '#45B7D1',
+                '#96CEB4',
+                '#FFEAA7',
+                '#DDA0DD',
+                '#F39C12',
+                '#1ABC9C'
+            ];
+            return colors[index % colors.length];
+        }
+        
+        function createGroupedBarChart(elementId, participants, groupField, valueField, title) {
+            const container = document.getElementById(elementId);
+            if (!container) return;
+            
+            // Use mapped field names for proper database field access
+            const actualGroupField = getFieldName(groupField);
+            const actualValueField = getFieldName(valueField);
+            
+            // Group participants by the grouping field
+            const groups = {};
+            participants.forEach(p => {
+                let groupVal = p[actualGroupField];
+                
+                // Handle arrays for group field (like ancestry, field_of_study)
+                if (Array.isArray(groupVal)) {
+                    groupVal = groupVal.length > 0 ? groupVal[0] : 'Unknown';
+                }
+                
+                const group = groupVal || 'Unknown';
+                if (!groups[group]) groups[group] = {};
+                
+                let value = p[actualValueField];
+                
+                // Handle arrays for value field - use first value
+                if (Array.isArray(value)) {
+                    value = value.length > 0 ? value[0] : 'Not answered';
+                } else if (value === null || value === undefined || value === '') {
+                    value = 'Not answered';
+                } else {
+                    value = String(value);
+                }
+                
+                groups[group][value] = (groups[group][value] || 0) + 1;
+            });
+            
+            // Get all unique values
+            const allValues = new Set();
+            Object.values(groups).forEach(g => {
+                Object.keys(g).forEach(v => allValues.add(v));
+            });
+            const valueList = Array.from(allValues);
+            
+            // Calculate percentages for each group
+            const groupData = {};
+            Object.entries(groups).forEach(([group, values]) => {
+                const groupTotal = Object.values(values).reduce((a, b) => a + b, 0);
+                groupData[group] = {};
+                valueList.forEach(v => {
+                    groupData[group][v] = groupTotal > 0 ? ((values[v] || 0) / groupTotal * 100).toFixed(1) : 0;
+                });
+            });
+            
+            // Limit to top groups
+            const topGroups = Object.entries(groupData)
+                .sort((a, b) => Object.values(b[1]).reduce((x, y) => x + parseFloat(y), 0) - Object.values(a[1]).reduce((x, y) => x + parseFloat(y), 0))
+                .slice(0, 6);
+            
+            if (topGroups.length === 0) {
+                container.innerHTML = '<p class="text-muted p-3">No data</p>';
+                return;
+            }
+            
+            const colors = [
+                'linear-gradient(90deg, #2EC4D6, #3B82F6)',
+                'linear-gradient(90deg, #7B4DFF, #9B59B6)',
+                'linear-gradient(90deg, #3B82F6, #1F3A8A)',
+                'linear-gradient(90deg, #FF6B6B, #E74C3C)',
+                'linear-gradient(90deg, #4ECDC4, #1ABC9C)'
+            ];
+            
+            let html = '<div class="chart-wrapper">';
+            topGroups.forEach(([group, values], groupIndex) => {
+                html += `<div class="cross-group-row"><strong>${group}</strong>`;
+                valueList.slice(0, 4).forEach((v, valIndex) => {
+                    const pct = values[v] || 0;
+                    html += `
+                        <div class="cross-group-item">
+                            <div class="cross-group-label">${v.substring(0, 15)}${v.length > 15 ? '...' : ''}</div>
+                            <div class="chart-bar-container">
+                                <div class="chart-bar" style="width: ${pct}%; background: ${colors[valIndex % colors.length]};"></div>
+                            </div>
+                            <div class="chart-value">${pct}%</div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+        
+        function updateCrossGroupInsights() {
+            const participants = window.adminParticipants || [];
+            // Illness Experience vs Trust (using trust_ai field)
+            const illnessTrust = getSafeDistribution(participants.filter(p => p.illness_experience === 'yes'), 'trust');
+            const noIllnessTrust = getSafeDistribution(participants.filter(p => p.illness_experience === 'no'), 'trust');
+            const trustInsight = document.getElementById('insightIllnessTrust');
+            if (trustInsight) {
+                const yesTrust = (illnessTrust['4'] || 0) + (illnessTrust['5'] || 0);
+                const noTrust = (noIllnessTrust['4'] || 0) + (noIllnessTrust['5'] || 0);
+                trustInsight.textContent = `With illness experience: ${yesTrust} respondents show high trust vs ${noTrust} without experience.`;
+            }
+            
+            // Illness Experience vs Scenario
+            const illnessScenario = getSafeDistribution(participants.filter(p => p.illness_experience === 'yes'), 'scenario_decision');
+            const noIllnessScenario = getSafeDistribution(participants.filter(p => p.illness_experience === 'no'), 'scenario_decision');
+            const scenarioInsight = document.getElementById('insightIllnessScenario');
+            if (scenarioInsight) {
+                const yesSafeguards = illnessScenario['Yes, but only with safeguards'] || 0;
+                const noSafeguards = noIllnessScenario['Yes, but only with safeguards'] || 0;
+                scenarioInsight.textContent = `With illness experience: ${yesSafeguards} prefer safeguards vs ${noSafeguards} without experience.`;
+            }
+            
+            // Field vs Trust
+            const fieldTrust = getSafeDistribution(participants, 'trust');
+            const fieldInsight = document.getElementById('insightFieldTrust');
+            if (fieldInsight) {
+                const maxField = Object.entries(fieldTrust).sort((a, b) => b[1] - a[1])[0];
+                fieldInsight.textContent = `Most common trust level: ${maxField[0]} (${maxField[1]} responses)`;
+            }
+            
+            // Field vs Scenario
+            const fieldScenario = getSafeDistribution(participants, 'scenario_decision');
+            const fieldScenarioInsight = document.getElementById('insightFieldScenario');
+            if (fieldScenarioInsight) {
+                const maxScenario = Object.entries(fieldScenario).sort((a, b) => b[1] - a[1])[0];
+                fieldScenarioInsight.textContent = `Most common decision: ${maxScenario[0]} (${maxScenario[1]} responses)`;
+            }
+            
+            // Ancestry vs Bias
+            const ancestryBias = getSafeDistribution(participants, 'bias_importance');
+            const ancestryInsight = document.getElementById('insightAncestryBias');
+            if (ancestryInsight) {
+                const highBias = (ancestryBias['4'] || 0) + (ancestryBias['5'] || 0);
+                ancestryInsight.textContent = `${highBias} respondents rate bias testing as important or very important.`;
+            }
+            
+            // AI Familiarity vs Comfort (using comfort_score field)
+            const aiComfort = getSafeDistribution(participants, 'comfort');
+            const aiInsight = document.getElementById('insightAIFamiliarity');
+            if (aiInsight) {
+                const highComfort = (aiComfort['4'] || 0) + (aiComfort['5'] || 0);
+                aiInsight.textContent = `${highComfort} respondents show high comfort with AI diagnosis.`;
+            }
+        }
+        
+        function updateOpenResponses() {
+            const participants = window.adminParticipants || [];
+            console.log('[DEBUG] updateOpenResponses: Processing', participants?.length, 'participants');
+            
+            // Helper to get safe string from field (handles arrays)
+            const getString = (val) => {
+                if (!val) return null;
+                if (Array.isArray(val)) return val.join(', ');
+                return String(val);
+            };
+            
+            // Helper to get field of study
+            const getField = (p) => {
+                if (Array.isArray(p.field_of_study)) return p.field_of_study.join(', ');
+                return p.field_of_study || p.field_other || '-';
+            };
+            
+            // Role of AI
+            const roleOfAIList = document.getElementById('roleOfAIList');
+            console.log('[DEBUG] updateOpenResponses: roleOfAIList container exists:', !!roleOfAIList);
+            if (roleOfAIList) {
+                const validResponses = participants
+                    .filter(p => {
+                        const val = getString(p.role_of_ai);
+                        return val && val.trim().length > 0;
+                    })
+                    .slice(0, 50);
+                
+                console.log('[DEBUG] updateOpenResponses: Found', validResponses.length, 'role_of_ai responses');
+                
+                if (validResponses.length === 0) {
+                    roleOfAIList.innerHTML = '<p class="text-muted p-3">No responses yet.</p>';
+                } else {
+                    let html = '<div class="response-cards" style="max-height: 500px; overflow-y: auto;">';
+                    validResponses.forEach((p, index) => {
+                        const response = getString(p.role_of_ai);
+                        const field = getField(p);
+                        html += `
+                            <div class="response-card" style="margin-bottom: 12px; padding: 12px; border-left: 3px solid var(--primary-teal);">
+                                <div class="response-meta" style="font-size: 11px; color: #666; margin-bottom: 6px;">
+                                    <strong>${p.submitted_at ? p.submitted_at.split('T')[0] : '-'}</strong> • ${p.university || '-'} • ${field}
+                                </div>
+                                <div class="response-text">${escapeHtml(response)}</div>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    roleOfAIList.innerHTML = html;
+                }
+            }
+            
+            // Safeguards
+            const safeguardsList = document.getElementById('safeguardsList');
+            console.log('[DEBUG] updateOpenResponses: safeguardsList container exists:', !!safeguardsList);
+            if (safeguardsList) {
+                const validResponses = participants
+                    .filter(p => {
+                        const val = getString(p.safeguards_open);
+                        return val && val.trim().length > 0;
+                    })
+                    .slice(0, 50);
+                
+                console.log('[DEBUG] updateOpenResponses: Found', validResponses.length, 'safeguards_open responses');
+                
+                if (validResponses.length === 0) {
+                    safeguardsList.innerHTML = '<p class="text-muted p-3">No responses yet.</p>';
+                } else {
+                    let html = '<div class="response-cards" style="max-height: 500px; overflow-y: auto;">';
+                    validResponses.forEach((p, index) => {
+                        const response = getString(p.safeguards_open);
+                        const field = getField(p);
+                        html += `
+                            <div class="response-card" style="margin-bottom: 12px; padding: 12px; border-left: 3px solid var(--primary-purple);">
+                                <div class="response-meta" style="font-size: 11px; color: #666; margin-bottom: 6px;">
+                                    <strong>${p.submitted_at ? p.submitted_at.split('T')[0] : '-'}</strong> • ${p.university || '-'} • ${field}
+                                </div>
+                                <div class="response-text">${escapeHtml(response)}</div>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    safeguardsList.innerHTML = html;
+                }
+            }
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function updateTable(data) {
+            console.log('[DEBUG] updateTable: Received data:', data);
+            console.log('[DEBUG] updateTable: data.data exists:', !!data?.data);
+            console.log('[DEBUG] updateTable: data.data length:', data?.data?.length);
+            
+            const tbody = document.getElementById('responseTable');
+            const tableInfo = document.getElementById('tableInfo');
+            
+            console.log('[DEBUG] updateTable: tbody exists:', !!tbody);
+            console.log('[DEBUG] updateTable: tableInfo exists:', !!tableInfo);
+            
+            if (!data || !data.data || data.data.length === 0) {
+                console.log('[DEBUG] updateTable: No data - showing empty message');
+                if (tbody) tbody.innerHTML = '<tr><td colspan="19" class="text-center text-muted">No responses found</td></tr>';
+                if (tableInfo) tableInfo.textContent = '0 results';
+                return;
+            }
+            
+            const participants = data.data;
+            console.log('[DEBUG] updateTable: Processing', participants.length, 'participants');
+            let html = '';
+            participants.forEach((p, index) => {
+                const statusBadge = p.completed 
+                    ? '<span class="badge bg-success">Complete</span>' 
+                    : '<span class="badge bg-warning">Partial</span>';
+                
+                // Use safe rendering helpers for array fields
+                const ancestryDisplay = renderTableCell(p.ancestry, 15);
+                const fieldOfStudyDisplay = renderTableCell(p.field_of_study, 15);
+                const roleOfAiDisplay = renderTableCell(p.role_of_ai, 20);
+                const safeguardsOpenDisplay = renderTableCell(p.safeguards_open, 20);
+                const scenarioDisplay = renderTableCell(p.scenario_decision, 15);
+                
+                html += `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.submitted_at ? new Date(p.submitted_at).toLocaleDateString() : '-'}</td>
+                        <td>${p.university || '-'}</td>
+                        <td>${fieldOfStudyDisplay}</td>
+                        <td>${p.year || '-'}</td>
+                        <td>${p.illness_experience || '-'}</td>
+                        <td>${p.age_group || '-'}</td>
+                        <td>${p.gender || '-'}</td>
+                        <td>${ancestryDisplay}</td>
+                        <td>${p.ai_familiarity || '-'}</td>
+                        <td>${p.comfort_score || '-'}</td>
+                        <td>${p.trust_ai || '-'}</td>
+                        <td>${p.bias_importance || '-'}</td>
+                        <td>${scenarioDisplay}</td>
+                        <td>${roleOfAiDisplay}</td>
+                        <td>${safeguardsOpenDisplay}</td>
+                        <td>${p.duration_seconds || '-'}s</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewDetails(${p.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+            
+            // Update table info
+            const total = (data.pagination && data.pagination.total) || participants.length;
+            const page = currentFilters.page;
+            const limit = currentFilters.limit;
+            const start = (page - 1) * limit + 1;
+            const end = Math.min(page * limit, total);
+            tableInfo.textContent = `Showing ${start}-${end} of ${total} results`;
+            
+            // Update filter dropdowns
+            updateFilterDropdowns(data);
+        }
+        
+        function updateFilterDropdowns(data) {
+            if (!data || !data.data) return;
+            
+            // Get unique universities
+            const universities = [...new Set(data.data.map(p => p.university).filter(Boolean))];
+            const uniFilter = document.getElementById('universityFilter');
+            if (uniFilter && uniFilter.options.length <= 1) {
+                universities.forEach(uni => {
+                    const option = document.createElement('option');
+                    option.value = uni;
+                    option.textContent = uni;
+                    uniFilter.appendChild(option);
+                });
+            }
+        }
+        
+        async function viewDetails(id) {
+            try {
+                const result = await apiCall('participant&id=' + id);
+                
+                if (result.success && result.data) {
+                    const p = result.data;
+                    // Use safe rendering helpers for detail modal
+                    const html = `
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Demographics</h6>
+                                <p><strong>University:</strong> ${p.university || '-'}</p>
+                                <p><strong>Field:</strong> ${renderDetailValue(p.field_of_study)}</p>
+                                <p><strong>Year:</strong> ${p.year || '-'}</p>
+                                <p><strong>Age:</strong> ${p.age_group || '-'}</p>
+                                <p><strong>Gender:</strong> ${p.gender || '-'}</p>
+                                <p><strong>Ancestry:</strong> ${renderDetailValue(p.ancestry)}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>AI Attitudes</h6>
+                                <p><strong>Illness Experience:</strong> ${p.illness_experience || '-'}</p>
+                                <p><strong>AI Familiarity:</strong> ${p.ai_familiarity || '-'}</p>
+                                <p><strong>Awareness:</strong> ${p.aware_ai || '-'}</p>
+                                <p><strong>Comfort:</strong> ${p.comfort_score || '-'}</p>
+                                <p><strong>Trust:</strong> ${p.trust_ai || '-'}</p>
+                                <p><strong>Doctor Verify:</strong> ${p.doctor_verify || '-'}</p>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Ethical Views</h6>
+                                <p><strong>AI Performance:</strong> ${p.bias_belief || '-'}</p>
+                                <p><strong>Bias Importance:</strong> ${p.bias_importance || '-'}</p>
+                                <p><strong>Top Concerns:</strong> ${renderDetailValue(p.concerns)}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Decisions</h6>
+                                <p><strong>Preferred Safeguards:</strong> ${renderDetailValue(p.safeguards)}</p>
+                                <p><strong>Disclosure:</strong> ${p.disclosure_preference || '-'}</p>
+                                <p><strong>Scenario:</strong> ${p.scenario_decision || '-'}</p>
+                            </div>
+                        </div>
+                        <hr>
+                        <h6>Open Responses</h6>
+                        <p><strong>Role of AI:</strong> ${p.role_of_ai ? escapeHtml(p.role_of_ai) : '-'}</p>
+                        <p><strong>Necessary Safeguards:</strong> ${p.safeguards_open ? escapeHtml(p.safeguards_open) : '-'}</p>
+                        <hr>
+                        <p class="text-muted"><strong>Submitted:</strong> ${p.submitted_at ? new Date(p.submitted_at).toLocaleString() : '-'}</p>
+                        <p class="text-muted"><strong>Duration:</strong> ${p.duration_seconds || '-'} seconds</p>
+                    `;
+                    
+                    document.getElementById('detailContent').innerHTML = html;
+                    const modal = new bootstrap.Modal(document.getElementById('detailModal'));
+                    modal.show();
+                }
+            } catch (error) {
+                console.error('Error loading details:', error);
+                alert('Error loading participant details');
+            }
+        }
+        
+        // Delete functions
         async function deleteFilteredResponses() {
-            const filters = getActiveFilters();
-            if (!confirm('Delete all responses matching the current filter selection? This cannot be undone.')) return;
-
+            if (!confirm('Are you sure you want to delete all filtered responses? This cannot be undone.')) {
+                return;
+            }
+            
             try {
-                const allParticipants = await DataSystem.getAllParticipants();
-                const toDelete = applyFilters(allParticipants, filters);
-
-                const statusEl = document.getElementById('deleteStatus');
-                if (statusEl) {
-                    statusEl.style.display = 'block';
-                    statusEl.className = 'alert alert-info';
-                    statusEl.textContent = `Deleting ${toDelete.length} responses...`;
+                const filters = {
+                    university: document.getElementById('filterUniversity')?.value || '',
+                    field_of_study: document.getElementById('filterField')?.value || '',
+                    year: document.getElementById('filterYear')?.value || '',
+                    age_group: document.getElementById('filterAge')?.value || '',
+                    illness_experience: document.getElementById('filterIllness')?.value || '',
+                    ai_familiarity: document.getElementById('filterAI')?.value || '',
+                    gender: document.getElementById('filterGender')?.value || '',
+                    ancestry: document.getElementById('filterAncestry')?.value || ''
+                };
+                
+                const result = await apiCall('delete_filtered', {
+                    method: 'POST',
+                    body: JSON.stringify({ filters })
+                });
+                
+                if (result.success) {
+                    alert(`Deleted ${result.deleted} responses`);
+                    loadDashboardData();
+                } else {
+                    alert('Error: ' + result.message);
                 }
-
-                for (const p of toDelete) {
-                    await DataSystem.deleteParticipantData(Number(p.id));
-                }
-
-                if (statusEl) {
-                    statusEl.className = 'alert alert-success';
-                    statusEl.textContent = `Deleted ${toDelete.length} responses. Refreshing...`;
-                }
-
-                await loadDashboardData();
             } catch (error) {
-                console.error('Error deleting filtered responses:', error);
-                alert('Could not delete responses. Please try again.');
+                console.error('Delete error:', error);
+                alert('Error deleting responses');
             }
         }
-
+        
         async function deleteAllResponses() {
-            if (!confirm('Delete ALL responses? This action cannot be undone.')) return;
+            if (!confirm('Are you sure you want to delete ALL responses? This cannot be undone.')) {
+                return;
+            }
+            
+            if (!confirm('This will permanently delete ALL survey data. Are you absolutely sure?')) {
+                return;
+            }
+            
             try {
-                const statusEl = document.getElementById('deleteStatus');
-                if (statusEl) {
-                    statusEl.style.display = 'block';
-                    statusEl.className = 'alert alert-info';
-                    statusEl.textContent = 'Deleting all responses...';
+                const result = await apiCall('delete_all');
+                
+                if (result.success) {
+                    alert('All responses deleted');
+                    loadDashboardData();
+                } else {
+                    alert('Error: ' + result.message);
                 }
-
-                await DataSystem.initialize();
-                await DataSystem.clearAllData();
-
-                if (statusEl) {
-                    statusEl.className = 'alert alert-success';
-                    statusEl.textContent = 'All responses deleted. Refreshing...';
-                }
-
-                await loadDashboardData();
             } catch (error) {
-                console.error('Error deleting all responses:', error);
-                alert('Could not delete all responses. Please try again.');
+                console.error('Delete error:', error);
+                alert('Error deleting responses');
             }
         }
         
-        async function exportCSV() {
-            try {
-                await DataSystem.initialize();
-                const csv = await DataSystem.exportToCSV();
-                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = `synergyiq_survey_data_${new Date().toISOString().split('T')[0]}.csv`;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            } catch (error) {
-                console.error('Export error:', error);
-                alert('Error exporting data. Please try again.');
-            }
-        }
+        // Reset filters
+        document.getElementById('resetFiltersBtn')?.addEventListener('click', function() {
+            const selects = document.querySelectorAll('.filter-select');
+            selects.forEach(s => s.value = '');
+            
+            const inputs = document.querySelectorAll('.filter-section input[type="date"]');
+            inputs.forEach(i => i.value = '');
+            
+            loadDashboardData();
+        });
         
-        async function exportExcel() {
-            try {
-                await DataSystem.initialize();
-                const csv = await DataSystem.exportToCSV();
-                const blob = new Blob([csv], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = `synergyiq_survey_data_${new Date().toISOString().split('T')[0]}.xlsx`;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            } catch (error) {
-                console.error('Export error:', error);
-                alert('Error exporting data. Please try again.');
-            }
-        }
+        // Add filter listeners
+        document.querySelectorAll('.filter-select').forEach(select => {
+            select.addEventListener('change', loadDashboardData);
+        });
+        
+        document.querySelectorAll('.filter-section input[type="date"]').forEach(input => {
+            input.addEventListener('change', loadDashboardData);
+        });
     </script>
 </body>
 </html>
